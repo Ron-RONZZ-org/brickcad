@@ -35,7 +35,8 @@ Clone github.com/yuezhouhu/brickcad and set it up for this project.
 Then design me a windmill with a hand crank.
 ```
 
-Or set it up yourself. You need Python 3.12 or later, git, curl and unzip, on macOS or Linux.
+Or set it up yourself. You need Python 3.12 or later, git, curl and unzip, on macOS or Linux. On Linux,
+add OpenGL for the pictures, and a C++ compiler if the machine is ARM: `apt install libegl1 libgl1 libgl1-mesa-dri g++`.
 
 ```sh
 git clone https://github.com/yuezhouhu/brickcad

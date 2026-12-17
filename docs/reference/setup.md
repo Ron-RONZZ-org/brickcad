@@ -2,11 +2,10 @@
 
 # Setting it up, in full
 
-Python 3.12 or later, git, curl and unzip. Tested on macOS (Apple silicon, Python 3.13) and on Ubuntu 24.04
-virtual machines with nothing else installed - arm64 with the system's Python 3.12 and pip, x86_64 with uv's
-Python 3.13 - the whole test suite on each, from a copy of the commit and what bootstrap.sh fetches (2026-12-06:
-358 passed on both; the 14 tests that read third-party files the repository does not carry - the OMR corpus,
-LEGO's booklets - skip).
+Python 3.12 or later, git, curl and unzip. Tested on macOS (Apple silicon, Python 3.13) and on new Ubuntu 24.04
+virtual machines, arm64 and x86_64, with uv's Python 3.13: the README's steps, then the whole test suite (2026-12-17:
+722 passed on arm64, 721 on x86_64). The 15 or 16 tests that skip want something a new machine does not have: the OMR
+corpus, LEGO's booklets, Node, a font with a star in it.
 
 ```
 scripts/bootstrap.sh                 # the LDraw library, LDCad's shadow library, Rebrickable's tables -> data/ (~780 MB)
@@ -15,8 +14,9 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -e '.[de
 ```
 
 Without uv: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'` (Debian/Ubuntu: `apt install
-python3-venv` first). On Linux the pictures - render_model, booklets, the studio's thumbnails - are drawn
-off-screen with OpenGL through EGL, no display or GPU needed (Mesa's llvmpipe draws them): `apt install libegl1
+python3-venv` first). On ARM Linux you also need a C++ compiler, because moderngl has no ready-made build for it:
+`apt install g++` (Fedora: `dnf install gcc-c++`). On Linux the pictures - render_model, booklets, the studio's
+thumbnails - are drawn off-screen with OpenGL through EGL, no display or GPU needed (Mesa's llvmpipe draws them): `apt install libegl1
 libgl1 libgl1-mesa-dri` (Fedora: `dnf install mesa-libEGL mesa-libGL mesa-dri-drivers`). Stickers written in
 Chinese, Japanese or Korean want a font that has them: `apt install fonts-noto-cjk` (without one the sticker tools
 name the characters no font has, and draw them as boxes). Reading an official
