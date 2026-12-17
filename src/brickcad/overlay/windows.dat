@@ -1,0 +1,38 @@
+0 brickcad connector overlay: windows whose shadow data cannot match their own glass
+0 3853 (window 1 x 4 x 3): its glass seat has no group while the glass (3855, 3855b) carries group win-1-4-3
+0 FILE 3853.dat
+0 !LDCAD SNAP_FGR [group=win-1-4-3] [genderOfs=F] [seq=72] [radius=2] [pos=0 34 -4] [ori=0 -1 0 1 0 0 0 0 1]
+0 glass that the shadow library gives no seat for. Positions from official models: the glass stands at its
+0 frame's origin, unturned (60602 in 60593: 138 of 146 pairs in the OMR; 4862 in 2377: 66 of 108, and at
+0 x = -20 and 20 in the two-pane 4863: 145 of 167; 4034 in 4033: 58 of 58; 4036 in 4035: 32 of 32; 4448 in
+0 4447: 45 of 49). Each snap is a box round the glass's own shape, at its middle.
+0 FILE 60602.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-1-2-3] [gender=M] [bounding=box 16.5 31.5 2] [pos=0 33.5 -5]
+0 FILE 60593.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-1-2-3] [gender=F] [bounding=box 16.5 31.5 2] [pos=0 33.5 -5]
+0 FILE 4862.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-1-2-2-plane] [gender=M] [bounding=box 16 18 4] [pos=0 22 -6]
+0 FILE 2377.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-1-2-2-plane] [gender=F] [bounding=box 16 18 4] [pos=0 22 -6]
+0 FILE 4863.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-1-2-2-plane] [gender=F] [bounding=box 16 18 4] [pos=-20 22 -6]
+0 !LDCAD SNAP_GEN [group=bcGlass-1-2-2-plane] [gender=F] [bounding=box 16 18 4] [pos=20 22 -6]
+0 FILE 4034.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-train-1-4-3] [gender=M] [bounding=box 37 30 4] [pos=0 34 -6]
+0 FILE 4033.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-train-1-4-3] [gender=F] [bounding=box 37 30 4] [pos=0 34 -6]
+0 FILE 4036.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-train-1-2-3] [gender=M] [bounding=box 16 31 4] [pos=0 34 -6]
+0 FILE 4035.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-train-1-2-3] [gender=F] [bounding=box 16 31 4] [pos=0 34 -6]
+0 FILE 4448.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-roof-4-4-3] [gender=M] [bounding=box 37 30 26] [pos=0 34 -33.75]
+0 FILE 4447.dat
+0 !LDCAD SNAP_GEN [group=bcGlass-roof-4-4-3] [gender=F] [bounding=box 37 30 26] [pos=0 34 -33.75]
+0 57895 (the glass of the 1 x 4 x 6 window, no shadow data): it stands in the frames 60596 and 57894 where the
+0 old glass 6202 does - in the official models at (0, 4, 5) in 60596 (22 of 29 pairs in twelve files) and at
+0 (0, 4, -3) in 57894. Its corner pegs were read as a door's hinge fingers, half an LDU off the frame's: a
+0 shop window "misaligned" whichever seat was taken, on the front of a modular building
+0 FILE 57895.dat
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_GEN [group=glWnd_1x4x6] [gender=M] [bounding=box 36 66 2] [pos=0 66 -1]

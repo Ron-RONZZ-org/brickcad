@@ -1,0 +1,94 @@
+0 brickcad connector overlay: Technic parts whose shadow data lacks pin holes
+0 65803 (16 x 16 art canvas brick): a pin hole under every stud of the outer row, through the 20 LDU wall
+0 (s\65803s03.dat at x=150, z=-100..100 step 20, four sides); pins join neighbouring canvases through them
+0 FILE 65803.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 -100] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 -100] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-100 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-100 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 -80] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 -80] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-80 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-80 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 -60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 -60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-60 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-60 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 -40] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 -40] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-40 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-40 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 -20] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 -20] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-20 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-20 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=0 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=0 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 20] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 20] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=20 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=20 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 40] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 40] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=40 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=40 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=60 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=60 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 80] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 80] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=80 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=80 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=150 18 100] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=-150 18 100] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=100 18 150] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=100 18 -150] [ori=1 0 0 0 0 1 0 -1 0]
+0 linear actuators: the seat of the input (the lead screw's own end) in the body. The shadow data has the
+0 piston in its bore but nothing that holds the piece the axle goes into, which left it a loose part.
+0 92697 (the small actuator's cap, at z=30 of the body assembly): the collar of 92695 turns in it
+0 FILE 92697.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 6 3 R 8 2] [pos=0 0 0] [ori=1 0 0 0 0 1 0 -1 0]
+0 62271 / u9489 (the large actuators' base, at 0 20 10 of the body assembly): the bush 47157 turns in it
+0 FILE 62271.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 9.2 22] [pos=0 -20 -10] [ori=1 0 0 0 0 1 0 -1 0]
+0 FILE u9489.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 9.2 22] [pos=0 -20 -10] [ori=1 0 0 0 0 1 0 -1 0]
+0 92910 (the open ball of a live axle, with its C frame): the hole through the ball's neck, on the ball's own
+0 axis (peghole rings at z=-30 and z=-50, a bore of 6 between them). The shaft to the universal joint inside
+0 the ball goes through it. Without it that shaft was joined to nothing of the axle and stood still while
+0 the axle swung round it: the swing ended at 0 degrees, the frame against the shaft (42111-1)
+0 FILE 92910.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 8 2 R 6 16 R 8 2] [center=true] [slide=true] [pos=0 0 -40] [ori=1 0 0 0 0 1 0 -1 0]
+0 46490 (the steering wheel bearing with planetary reduction, no shadow data of its own): its two balls, above
+0 and below - the kingpin, taken by the cups of two suspension arms (s\57515s01). Without them the bearing was
+0 joined to nothing but its steering link's pin, and a truck's steering stopped at 0 degrees: the wheel
+0 "resting against" the arms it turns in (42129-1, 42099-1)
+0 FILE 46490.dat
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [match=size] [placement=free] [pos=0 -40 0]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [match=size] [placement=free] [pos=0 40 0]
+0 23801 (the steering wheel bearing with two slotted axle-hole arms, no shadow data of its own): the bore the
+0 wheel hub 92909 turns in, where 11949 and 11950 have theirs. Without it the hub with its wheel was joined to
+0 nothing: four wheels standing apart from a wheel loader, in the way of whatever moved (42081-1)
+0 FILE 23801.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 14 8   R 10 18   R 9 6] [slide=true] [pos=0 0 -30] [ori=1 0 0 0 0 1 0 -1 0]
+0 26287 (axle joiner 3L, the later mould that carries the driving ring 18947 in the sets from 2017 on): no shadow
+0 data - a ring on it was joined to nothing, a loose part beside its own shaft. Holes and ring seat as on 18948
+0 FILE 26287.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=A 6 20] [pos=0 0 -30] [ori=0 0 1 -1 0 0 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=A 6 20] [pos=0 0 30] [ori=0 0 -1 -1 0 0 0 1 0]
+0 !LDCAD SNAP_CYL [group=drivingRing2] [gender=M] [caps=none] [secs=A 9 23   A 10 4   A 9 6   A 10 4   A 9 23] [center=true] [ori=0.70710678 0 -0.70710678 -0.70710678 0 -0.70710678 0 1 0]
+0 51149 (changeover catch, the mould of 2022 with a two-toothed axle hole; the shape of 6641 otherwise): no
+0 shadow data - the catches of 42112 and 42113 were joined to nothing, each an assembly of its own that
+0 "everything else moves against". The two holes of 6641
+0 FILE 51149.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 20] [center=true] [slide=true] [pos=0 0 -20] [ori=0 -1 0 -1 0 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=A 6 16] [center=true] [slide=true] [pos=0 0 -2] [ori=0 0 -1 -1 0 0 0 1 0]
+0 52730 (the 8 mm constant-velocity joint's cup with its 3L axle): the shadow data has the axle only. Without the
+0 cup the ball 77590 was joined to nothing: the drive shaft to a bulldozer's blade tilt hung loose between its
+0 two joints, and whatever the blade's actuators moved "met it at once" (42131-1). The cup, round the part's
+0 origin, as the ball has its own
+0 FILE 52730.dat
+0 !LDCAD SNAP_GEN [group=nudge2] [gender=F] [bounding=sph 10]

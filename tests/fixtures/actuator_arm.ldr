@@ -1,0 +1,29 @@
+0 FILE actuator_arm.ldr
+0 actuator_arm
+0 Name: actuator_arm.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 72 40 0 40 0 -1 0 1 0 0 0 0 1 32524.dat
+0 !BRICKCAD ID p2
+1 72 60 0 40 0 -1 0 1 0 0 0 0 1 32524.dat
+0 !BRICKCAD ID p3
+1 0 50 0 20 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BRICKCAD ID p4
+1 0 50 0 60 1 0 0 0 1 0 0 0 1 2780.dat
+0 !BRICKCAD ID p5
+1 71 0 0 0 1 0 0 0 0.6 -0.8 0 0.8 0.6 92693c01.dat
+0 !BRICKCAD ID p6
+1 72 0 -96 72 1 0 0 0 0.6 -0.8 0 0.8 0.6 92696.dat
+0 !BRICKCAD ID p7
+1 25 0 -24 18 1 0 0 0 0.6 -0.8 0 0.8 0.6 92695.dat
+0 !BRICKCAD ID p8
+1 71 30 0 0 1 0 0 0 1 0 0 0 1 3673.dat
+0 !BRICKCAD ID p9
+1 14 20 -38.4 88.8 0 -1 0 -0.28 0 -0.96 0.96 0 -0.28 32524.dat
+0 !BRICKCAD ID p10
+1 71 30 0 100 1 0 0 0 1 0 0 0 1 3673.dat
+0 !BRICKCAD ID p11
+1 71 10 -96 72 1 0 0 0 1 0 0 0 1 3673.dat
+0 STEP
+0 NOFILE

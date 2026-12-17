@@ -1,0 +1,20 @@
+0 FILE main.ldr
+0 an arm on a frame with a shock absorber between them - the shock as LDCad draws one: a spring with the cylinder and the piston rod as its two ends
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 32278.dat
+1 72 0 -20 -80 1 0 0 0 1 0 0 0 1 32524.dat
+1 0 0 -10 -140 0 -1 0 1 0 0 0 0 1 32062.dat
+1 0 0 -20 80 0 -1 0 1 0 0 0 0 1 4519.dat
+1 0 0 -30 -20 0 -1 0 1 0 0 0 0 1 32062.dat
+1 16 0 -40 80 1 0 0 0 0 1 0 -1 0 shock.ldr
+0 NOFILE
+0 FILE shock.ldr
+0 shock
+0 !LDCAD CONTENT [type=spring] [addFallBack=default]
+0 !LDCAD SPRING_POINT [group=start] [posOri=0 56 0 1 0 0 0 1 0 0 0 1]
+0 !LDCAD SPRING_POINT [group=end] [posOri=0 90 0 1 0 0 0 1 0 0 0 1]
+0 !LDCAD SPRING_CAP [group=start] [color=16] [posOri=0 0 0 1 0 0 0 1 0 0 0 1] [part=4255.dat] [inlineRef=false]
+0 !LDCAD SPRING_CAP [group=end] [color=0] [posOri=0 100 0 1 0 0 0 1 0 0 0 1] [part=4254.dat] [inlineRef=false]
+0 !LDCAD GENERATED [generator=by hand]
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 4255.dat
+1 0 0 100 0 1 0 0 0 1 0 0 0 1 4254.dat
+0 NOFILE

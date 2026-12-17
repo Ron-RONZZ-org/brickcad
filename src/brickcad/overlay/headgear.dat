@@ -1,0 +1,375 @@
+0 brickcad connector overlay: minifig headgear with no connector at all.
+0 Each sits on a head's stud by its origin, as hair does: put
+0 there it runs into nothing. A cap 4485b put by minifig() stood loose on the head (station, round 31).
+
+0 Minifig Headdress Beanie with Pom Pom
+0 FILE 10164.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Beanie with Pom Pom with Red Outer Pattern
+0 FILE 10164p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Cowboy with Hair in Braid
+0 FILE 10168.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Cowboy with Medium Nougat Hair in Braid and Sheriff Star Pattern
+0 FILE 10168p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet SW Clone Trooper Phase 2
+0 FILE 11217.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Cone
+0 FILE 12894.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Cone with Black Rim and Two Pom-Pom Pattern
+0 FILE 12894p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Fedora with Large Brim
+0 FILE 13565.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Fedora with Large Brim with Gold Sheriff Star Pattern
+0 FILE 13565p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Beehive Style with Sideways Fringe
+0 FILE 15503.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Batgirl with Hair
+0 FILE 15553.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Batgirl with Red Hair Pattern
+0 FILE 15553p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Bandana Ninja
+0 FILE 15619.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Wizard without Brim
+0 FILE 17349.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Pigtails High, Long Bangs, Hole on Top
+0 FILE 20596.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Pigtails High, Long Bangs, Hole on Top with Dark Green Hair Ties Pattern
+0 FILE 20596p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Pigtails High, Long Bangs, Hole on Top with Blue Left Half Pattern
+0 FILE 20596p02.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Pigtails High, Long Bangs, Hole on Top with Dark Azure Hair Ties and Dark Azure and Red Tips Pattern
+0 FILE 20596p03.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Pigtails High, Long Bangs, Hole on Top with Dark Pink Hair Ties and Dark Azure and Dark Pink Tips Pattern
+0 FILE 20596p04.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet SW Stormtrooper Episode  7
+0 FILE 20904.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet SW Stormtrooper Episode  8 with Pointed Mouth Pattern
+0 FILE 20904ps0.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet SW Stormtrooper Executioner Episode  8 with Pointed Mouth and Right Sided Black Stripe on Top Pattern
+0 FILE 20904ps1.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Short Smooth
+0 FILE 21788.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Ninja Wrap Smooth
+0 FILE 2187.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Sailor with Ribbon and Pin
+0 FILE 24635.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Sailor with Ribbon and Pin with Blue Top Pattern
+0 FILE 24635p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne
+0 FILE 2528a.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with White Evil Skull and Crossbones Pattern
+0 FILE 2528ap30.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Small Rounded Skull and Crossbones Pattern
+0 FILE 2528ap31.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Admiral Pattern
+0 FILE 2528ap32.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Metallic Gold Skull and Crossbones and Dots Pattern
+0 FILE 2528ap33.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Minifigure Skull and Crossed Spanners Pattern
+0 FILE 2528ap34.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Metallic Gold Captain Pattern
+0 FILE 2528ap35.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with White Slanted Skull with X Eyes and Crossbones Pattern
+0 FILE 2528ap36.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with White Slanted Skull with Eyepatch and Crossed Spanners Pattern
+0 FILE 2528ap37.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Dark Bluish Grey Tattered Lines and Spots and Metallic Silver Emblem Pattern
+0 FILE 2528ap38.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Large Square Skull with Crossbones Behind and Red Line Pattern
+0 FILE 2528ap39.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Corrugated Metallic Silver Minifigure Skull and Crossed Spanners on Dark Bluish Grey Background Pattern
+0 FILE 2528ap3a.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with White Skull and Crossed Cutlasses Pattern
+0 FILE 2528ap3b.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Gold Trim, Gold Button and Blue Flower Pattern
+0 FILE 2528ap3c.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Bicorne with Squared Skull and Crossbones Pattern
+0 FILE 2528ap3d.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Banana
+0 FILE 25977.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Banana with Black Ends Pattern
+0 FILE 25977p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Banana with Black Ends and White "BANANA" on Medium Blue Patch Pattern
+0 FILE 25977p02.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Na'vi, Wide with Braids, Smooth Front, and Bar at End
+0 FILE 2764.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Bushy Swept Back
+0 FILE 28551.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Very Curly - Parted in Middle
+0 FILE 29634.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Standard
+0 FILE 30124b.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Standard with 1 Red and 2 Green Stripes Pattern
+0 FILE 30124bp01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Standard with Red Lines and White Stars Pattern
+0 FILE 30124bp02.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Standard with 7 White Stars Pattern
+0 FILE 30124bp03.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Standard with Black 'POLICE' and Red Line Pattern
+0 FILE 30124bp04.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Standard with Blue and Silver Spyrius Pattern
+0 FILE 30124bp50.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Standard with Black, Blue and Silver Unitron Pattern
+0 FILE 30124bp51.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Cap Aviator
+0 FILE 30171b.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Underwater Stingray
+0 FILE 30202.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress SW Royal Guard
+0 FILE 30561.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hood with Fringe
+0 FILE 30668.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hood with Tan Fringe Pattern
+0 FILE 30668p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hood with Dark Brown Fringe Pattern
+0 FILE 30668p02.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long Ponytail, French Braided, Blunt End, Hole on Top,  2 Holes on Back
+0 FILE 3201.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Dirt Bike
+0 FILE 35458.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Mid-Length Wavy with Center Part and Sidelocks
+0 FILE 35494.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long Parted in Center
+0 FILE 36806.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Mid Length, Bangs Part in Middle, Ringlets and Hole for Pin in Back
+0 FILE 3850.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet SW Snowtrooper
+0 FILE 44360.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Cap with Long Flat Peak
+0 FILE 4485b.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Cap with Long Flat Peak with White "POLICE" and Red Line Pattern
+0 FILE 4485bp01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Cap with Long Flat Peak with Blue EMT Star of Life Pattern
+0 FILE 4485bp02.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Cap with Long Flat Peak with Coast Guard Logo Pattern
+0 FILE 4485bp03.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet SW Scout Trooper
+0 FILE 48156.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet SW Scout Trooper with Black and Light Bluish Grey Markings Pattern
+0 FILE 48156p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Shark
+0 FILE 51349.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress SW Luminara Unduli
+0 FILE 52345.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Put Up with Braids
+0 FILE 53126.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Rain
+0 FILE 57881.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet with Cheek Protection and Thin Bands
+0 FILE 60751.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long and Wavy with Left Part with Clip on Right Side
+0 FILE 68508.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long and Wavy with Left Part with Gold Clip on Right Side Pattern
+0 FILE 68508p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Thick Dreadlocks
+0 FILE 7311.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Female Mid-Length Wavy, Side Strands Tied Back
+0 FILE 78302.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long Wavy with Knit Ski Cap
+0 FILE 80577.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long Wavy with Bright Pink Knit Ski Cap Pattern
+0 FILE 80577p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long Wavy with Bright Light Yellow Knit Ski Cap Pattern
+0 FILE 80577p02.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Long Wavy with Red Knit Ski Cap Pattern
+0 FILE 80577p03.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Space with Front Handle
+0 FILE 87781.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Helmet Underwater Atlantis Portal Emperor
+0 FILE 89918.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Fedora with Wide Brim
+0 FILE 90538.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Sailor
+0 FILE 93557.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hat Sailor with Dark Blue Anchor Pattern
+0 FILE 93557p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Dreadlocks with Beads and Bandana
+0 FILE 95221.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Hair Dreadlocks with Beads and Dark Red Bandana Pattern
+0 FILE 95221p01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]
+
+0 Minifig Headdress Rabbit
+0 FILE 99244.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4]

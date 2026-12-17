@@ -1,0 +1,11 @@
+0 brickcad connector overlay: wheels whose shadow data has no rim for their tyre
+0 20 (small wheel of the steel-axle wheel holders 122c01, 3137c01, u9132c01): tyre 3641 sits 1 LDU inboard of
+0 its origin (from 51 official placements); same rim group and axis as 4624
+0 FILE 20.dat
+0 !LDCAD SNAP_GEN [group=rim8_6] [gender=M] [bounding=cyl 10 3.5] [pos=0 0 1] [ori=1 0 0 0 0 -1 0 1 0]
+0 6014b (the City wheel rim, its hole notched for the wheel holders' pins): LDCad's shadow library has nothing
+0 for it - not a stud, not a pin hole - so a rim theme("City") finds in a third of its sets could not be put on a
+0 wheel holder (round 37). Its rim and hole are 6014a's (one s\6014s01.dat, the hole at the same place):
+0 the same snaps as 6014a's shadow gives it
+0 FILE 6014b.dat
+0 !LDCAD SNAP_INCL [ref=4624.dat] [ori=0 1 0 -1 0 0 0 0 1]

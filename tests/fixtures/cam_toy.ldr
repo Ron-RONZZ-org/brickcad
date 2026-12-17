@@ -1,0 +1,21 @@
+0 FILE cam_toy.ldr
+0 cam_toy
+0 Name: cam_toy.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 0 60 -20 1 0 0 0 0 -1 0 1 0 64179.dat
+0 !BRICKCAD ID p2
+1 0 0 0 -20 0 -1 0 1 0 0 0 0 1 3705.dat
+0 !BRICKCAD ID p3
+1 4 0 -20 -20 0 1 0 0 0 -1 -1 0 0 3713.dat
+0 !BRICKCAD ID p4
+1 14 0 -40 -20 -1 0 0 0 -1 0 0 0 1 60483.dat
+0 !BRICKCAD ID p5
+1 0 10 60 -20 1 0 0 0 1 0 0 0 1 3706.dat
+0 !BRICKCAD ID p6
+1 14 0 80 -20 0 0 1 0 -1 0 1 0 0 6575a.dat
+0 !BRICKCAD ID p7
+1 0 65 60 -20 0 -1 0 1 0 0 0 0 1 60483.dat
+0 STEP
+0 NOFILE

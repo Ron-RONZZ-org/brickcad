@@ -1,0 +1,9 @@
+0 a four-bar on a brick: two cranks, a towball pin on each, and the link between them drawn 2 LDU longer than the distance of the balls
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 3703.dat
+1 71 -60 10 10 0 0 -1 0 1 0 1 0 0 3673.dat
+1 71 40 10 10 0 0 -1 0 1 0 1 0 0 3673.dat
+1 4 -50 -10 20 0 -1 0 1 0 0 0 0 1 3701.dat
+1 1 48.987486 -10.474987 20 0.05 -0.998749 0 0.998749 0.05 0 0 0 1 3701.dat
+1 0 -60 -30 30 0 0 1 0 1 0 -1 0 0 6628.dat
+1 0 38 -29.949968 30 0 0 1 0 1 0 -1 0 0 6628.dat
+1 0 -60 -30 40 0 0 1 1 0 0 0 1 0 2739a.dat

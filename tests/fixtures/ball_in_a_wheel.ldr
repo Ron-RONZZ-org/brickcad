@@ -1,0 +1,15 @@
+0 FILE ball_in_a_wheel.ldr
+0 ball_in_a_wheel
+0 Name: ball_in_a_wheel.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 7 0 0 0 1 0 0 0 1 0 0 0 1 2907.dat
+0 !BRICKCAD ID p2
+1 7 0 13 0 1 0 0 0 1 0 0 0 1 2999.dat
+0 !BRICKCAD ID p3
+1 7 0 37 0 1 0 0 0 0 -1 0 1 0 2998.dat
+0 !BRICKCAD ID p4
+1 0 0 37 0 1 0 0 0 0 -1 0 1 0 2997.dat
+0 STEP
+0 NOFILE

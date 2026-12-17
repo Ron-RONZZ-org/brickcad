@@ -1,0 +1,8 @@
+0 the 8 mm constant-velocity joint (the ball 77590 in the cup 52730) between two shafts in a frame of two beams
+1 71 0 0 0 1 0 0 0 0 -1 0 1 0 32524.dat
+1 71 0 0 160 1 0 0 0 0 -1 0 1 0 32524.dat
+1 71 0 -60 80 0 0 -1 0 1 0 1 0 0 3737.dat
+1 71 0 60 80 0 0 -1 0 1 0 1 0 0 3737.dat
+1 71 0 0 50 1 0 0 0 1 0 0 0 1 52730.dat
+1 71 0 0 50 1 0 0 0 1 0 0 0 1 77590.dat
+1 71 0 0 140 0 0 -1 0 1 0 1 0 0 3705.dat

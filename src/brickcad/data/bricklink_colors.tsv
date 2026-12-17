@@ -1,0 +1,216 @@
+# BrickLink colours with the LEGO colour BrickLink names for each, from https://www.bricklink.com/catalogColors.asp on 2026-10-30
+bricklink_id	bricklink_name	lego_id	lego_name
+1	White	1	White
+2	Tan	5	Brick Yellow
+3	Yellow	24	Bright Yellow
+4	Orange	106	Bright Orange
+5	Red	21	Bright Red
+6	Green	28	Dark Green
+7	Blue	23	Bright Blue
+8	Brown	25	Earth Orange
+9	Light Gray	2	Grey
+10	Dark Gray	27	Dark Grey
+11	Black	26	Black
+12	Trans-Clear	40	Transparent
+13	Trans-Brown	111	Tr. Brown
+14	Trans-Dark Blue	43	Tr. Blue
+15	Trans-Light Blue	42	Tr. Light Blue
+16	Trans-Neon Green	49	Tr. Fluorescent Green
+17	Trans-Red	41	Tr. Red
+18	Trans-Neon Orange	47	Tr. Fluorescent Reddish Orange
+19	Trans-Yellow	44	Tr. Yellow
+20	Trans-Green	48	Tr. Green
+21	Chrome Gold	310	Metallic Gold
+22	Chrome Silver	309	Metallic Silver
+23	Pink	9	Light Reddish Violet
+24	Purple	104	Bright Violet
+25	Salmon	101	Medium Red
+26	Light Salmon	100	Light Red
+27	Rust	216	Rust
+28	Nougat	18	Nougat
+29	Earth Orange	12	Light Orange Brown
+31	Medium Orange	105	Bright Yellowish Orange
+32	Light Orange	121	Medium Yellowish Orange
+33	Light Yellow	3	Light Yellow
+34	Lime	119	Bright Yellowish Green
+35	Light Lime	120	Light Yellowish Green
+36	Bright Green	37	Bright Green
+37	Medium Green	29	Medium Green
+38	Light Green	6	Light Green
+39	Dark Turquoise	107	Bright Bluish Green
+40	Light Turquoise	116	Medium Bluish Green
+41	Aqua	118	Light Bluish Green
+42	Medium Blue	102	Medium Blue
+43	Violet	110	Bright Bluish Violet
+44	Light Violet	39	Light Bluish Violet
+46	Glow In Dark Opaque	50	Phosphorescent White
+47	Dark Pink	221	Bright Purple
+48	Sand Green	151	Sand Green
+49	Very Light Gray	103	Light Grey
+50	Trans-Dark Pink	113	Tr. Medium Reddish Violet
+51	Trans-Purple	126	Tr. Bright Bluish Violet
+52	Chrome Blue		
+54	Sand Purple	136	Sand Violet
+55	Sand Blue	135	Sand Blue
+56	Rose Pink	17	Rose
+57	Chrome Antique Brass		
+58	Sand Red	153	Sand Red
+59	Dark Red	154	New Dark Red
+60	Milky White	20	Nature
+61	Pearl Light Gold	127	Gold
+62	Light Blue	45	Light Blue
+63	Dark Blue	140	Earth Blue
+64	Chrome Green		
+65	Metallic Gold	335	Gold Ink
+66	Pearl Light Gray	131	Silver
+67	Metallic Silver	336	Silver Ink
+68	Dark Orange	38	Dark Orange
+69	Dark Tan	138	Sand Yellow
+70	Metallic Green	200	Lemon Metallic
+71	Magenta	124	Bright Reddish Violet
+72	Maersk Blue	11	Pastel Blue
+73	Medium Violet	112	Medium Bluish Violet
+74	Trans-Medium Blue	143	Tr. Fluorescent Blue
+76	Medium Lime	115	Medium Yellowish Green
+77	Pearl Dark Gray	316	Titanium Metallic
+78	Pearl Sand Blue	145	Metallic Sand Blue
+80	Dark Green	141	Earth Green
+81	Flat Dark Gold	147	Metallic Sand Yellow
+82	Chrome Pink		
+83	Pearl White	183	Metallic White
+84	Copper	139	Copper
+85	Dark Bluish Gray	199	Dark Stone Grey
+86	Light Bluish Gray	194	Medium Stone Grey
+87	Sky Blue	232	Dove Blue
+88	Reddish Brown	192	Reddish Brown
+89	Dark Purple	268	Medium Lilac
+90	Light Nougat	283	Light Nougat
+91	Light Brown	217	Brown
+93	Light Purple	198	Bright Reddish Lilac
+94	Medium Dark Pink	16	Pink
+95	Flat Silver	315	Silver Metallic
+96	Very Light Orange	36	Light Yellowish Orange
+97	Royal Blue	195	Royal Blue
+98	Trans-Orange	182	Tr. Bright Orange
+99	Very Light Bluish Gray	208	Light Stone Grey
+100	Glitter Trans-Dark Pink	114	Tr. Medium Reddish Violet with Glitter
+101	Glitter Trans-Clear	117	Transparent with Glitter
+102	Glitter Trans-Purple	129	Tr. Bright Bluish Violet with Glitter
+103	Bright Light Yellow	226	Cool Yellow
+104	Bright Pink	222	Light Purple
+105	Bright Light Blue	212	Light Royal Blue
+106	Fabuland Brown	4	Brick Red
+107	Trans-Pink	230	Tr. Bright Purple
+108	Trans-Bright Green	311	Tr. Bright Green
+109	Dark Royal Blue	196	Dark Royal Blue
+110	Bright Light Orange	191	Flame Yellowish Orange
+111	Speckle Silver	304	Cool Silver, Diffuse
+113	Trans-Aqua	229	Tr. Light Bluish Green
+114	Trans-Light Purple	284	Tr. Reddish Lilac
+115	Pearl Gold	297	Warm Gold
+116	Speckle Copper	306	Copper, Diffuse
+118	Glow In Dark Trans	294	Phosphorescent Green
+119	Pearl Very Light Gray	150	Metallic Light Grey
+120	Dark Brown	308	Dark Brown
+121	Trans-Neon Yellow	157	Tr. Fluorescent Yellow
+122	Chrome Black		
+123	Mx White	1	White
+124	Mx Light Bluish Gray	32	Grey
+125	Mx Light Gray	2	Grey
+126	Mx Charcoal Gray	40	Dark Grey
+127	Mx Tile Gray	07	Grey
+128	Mx Black	3	Black
+129	Mx Red	13	Red
+130	Mx Pink Red	33	Red
+131	Mx Tile Brown	54	Brown
+132	Mx Brown	9	Brown
+133	Mx Buff	5	Brick Yellow
+134	Mx Terracotta	4	Brick Red
+135	Mx Orange	12	Orange
+136	Mx Light Orange	39	Orange
+137	Mx Light Yellow	35	Yellow
+138	Mx Ochre Yellow	6	Yellow
+139	Mx Lemon	15	Lemon
+140	Mx Olive Green	7	Green
+141	Mx Pastel Green	14	Pastel Green
+142	Mx Aqua Green	34	Green
+143	Mx Tile Blue	08	Blue
+144	Mx Medium Blue	38	Blue
+145	Mx Pastel Blue	11	Pastel Blue
+146	Mx Teal Blue	8	Blue
+147	Mx Violet	37	Violet
+148	Mx Pink	16	Pink
+149	Mx Clear	10	Clear
+150	Medium Nougat	312	Medium Nougat
+151	Speckle Gold	305	Warm Gold, Diffuse
+152	Light Aqua	323	Aqua
+153	Dark Azure	321	Dark Azure
+154	Lavender	325	Lavender
+155	Olive Green	330	Olive Green
+156	Medium Azure	322	Medium Azure
+157	Medium Lavender	324	Medium Lavender
+158	Yellowish Green	326	Spring Yellowish Green
+159	Glow In Dark White	329	White Glow
+160	Fabuland Orange	19	Light Brown
+161	Dark Yellow	180	Curry
+162	Glitter Trans-Light Blue	302	Tr. Light Blue with Glitter
+163	Glitter Trans-Neon Green	339	Tr. Fluorescent Green with Glitter
+164	Trans-Light Orange	231	Tr. Flame Yellowish Orange
+165	Neon Orange	133	Neon Orange
+166	Neon Green	134	Neon Green
+167	Reddish Orange	402	Reddish Orange
+168	Umber	423	Umber Brown
+169	Sienna	422	Sienna Brown
+170	Satin Trans-Yellow	376	Tr. Yellow with Opalescence
+171	Lemon	15	Lemon
+172	Warm Yellowish Orange	225	Warm Yellowish Orange
+173	Ochre Yellow	424	Ochre Yellow
+174	Blue Violet	431	Blue Violet
+175	Warm Pink	430	Warm Pink
+176	Mx Foil Black	81	Black
+210	Mx Foil Dark Gray	82	Dark Grey
+211	Mx Foil Light Gray	83	Light Grey
+212	Mx Foil Dark Green	84	Dark Green
+213	Mx Foil Light Green	85	Light Green
+214	Mx Foil Dark Blue	86	Dark Blue
+215	Mx Foil Light Blue	87	Light Blue
+216	Mx Foil Violet	88	Purple
+217	Mx Foil Red	89	Red
+218	Mx Foil Yellow	90	Yellow
+219	Mx Foil Orange	91	Orange
+220	Coral	353	Vibrant Coral
+221	Trans-Light Green	285	Tr. Light Green
+222	Glitter Trans-Orange	341	Tr. Bright Orange with Glitter
+223	Satin Trans-Light Blue	362	Tr. Light Blue with Opalescence
+224	Satin Trans-Dark Pink	364	Tr. Medium Violet with Opalescence
+225	Dark Nougat	128	Dark Nougat
+226	Trans-Light Bright Green	227	Tr. Bright Yellowish Green
+227	Clikits Lavender	218	Reddish Lilac
+228	Satin Trans-Clear	360	Transparent with Opalescence
+229	Satin Trans-Brown	363	Tr. Brown with Opalescence
+230	Satin Trans-Purple	365	Tr. Bright Violet with Opalescence
+231	Dark Salmon	123	Bright Reddish Orange
+232	Satin Trans-Dark Blue	366	Tr. Blue with Opalescence
+233	Satin Trans-Bright Green	367	Tr. Bright Green with Opalescence
+234	Trans-Medium Purple	236	Tr. Bright Reddish Lilac
+235	Reddish Gold	189	Reddish Gold
+236	Neon Yellow	368	Vibrant Yellow
+237	Bionicle Copper	176	Flip/Flop Red
+238	Bionicle Gold	178	Yellow Flip/Flop
+239	Bionicle Silver	179	Silver Flip/Flop
+240	Medium Brown	370	Medium Brown
+241	Medium Tan	371	Warm Tan
+242	Dark Olive Green	144	Dark Army Green
+243	Pearl Sand Purple	146	Metallic Sand Violet
+244	Pearl Black	149	Metallic Black
+245	Lilac	219	Lilac
+246	Light Lilac	220	Light Lilac
+247	Little Robots Blue	188	Tiny Blue
+248	Fabuland Lime	14	Pastel Green
+249	Reddish Copper	346	Copper Metallic
+250	Metallic Copper	300	Copper, Drum Lacquered
+251	Trans-Black	375	Tr. Black
+252	Pearl Red	184	Metallic Bright Red
+253	Pearl Green	186	Metallic Dark Green
+254	Pearl Blue	185	Metallic Bright Blue
+255	Pearl Brown	187	Metallic Earth Orange

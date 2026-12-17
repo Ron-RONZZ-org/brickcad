@@ -1,0 +1,110 @@
+0 brickcad connector overlay: train wheels and steel axles (same syntax as the LDCad shadow library)
+0 FILE 57877.dat
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 2.5 100] [center=true] [slide=true] [ori=0 1 0 -1 0 0 0 0 1]
+0 FILE 57878.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 2.5 8] [pos=0 0 8] [ori=1 0 0 0 0 -1 0 1 0]
+0 rails sit on the sleepers' rail clips and can slide along them (group keeps them apart from pins and axles)
+0 FILE 4166a.dat
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=F] [caps=none] [secs=R 3 40] [center=true] [slide=true] [pos=50 -4.5 0] [ori=1 0 0 0 0 -1 0 1 0]
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=F] [caps=none] [secs=R 3 40] [center=true] [slide=true] [pos=-50 -4.5 0] [ori=1 0 0 0 0 -1 0 1 0]
+0 FILE 4166b.dat
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=F] [caps=none] [secs=R 3 40] [center=true] [slide=true] [pos=50 -4.5 0] [ori=1 0 0 0 0 -1 0 1 0]
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=F] [caps=none] [secs=R 3 40] [center=true] [slide=true] [pos=-50 -4.5 0] [ori=1 0 0 0 0 -1 0 1 0]
+0 FILE 3228a.dat
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=M] [caps=none] [secs=R 3 352] [center=true] [slide=true] [pos=0 11.5 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 FILE 3228b.dat
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=M] [caps=none] [secs=R 3 352] [center=true] [slide=true] [pos=0 11.5 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 FILE 3228c.dat
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=M] [caps=none] [secs=R 3 352] [center=true] [slide=true] [pos=0 11.5 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 FILE 3229b.dat
+0 curved outside rail: short rail pieces where the three sleepers of one curve section clip on (from OMR placements)
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=M] [caps=none] [secs=R 3 44] [center=true] [slide=true] [pos=0.00 11.50 0.00] [ori=0.0000 -1.0000 0.0000 1.0000 0.0000 -0.0000 0.0000 0.0000 1.0000]
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=M] [caps=none] [secs=R 3 44] [center=true] [slide=true] [pos=165.75 11.50 -15.96] [ori=0.0000 -0.9808 0.1951 1.0000 0.0000 -0.0000 0.0000 0.1951 0.9808]
+0 !LDCAD SNAP_CYL [group=trainRail] [gender=M] [caps=none] [secs=R 3 44] [center=true] [slide=true] [pos=-165.75 11.50 -15.96] [ori=0.0000 -0.9808 -0.1951 1.0000 0.0000 0.0000 0.0000 -0.1951 0.9808]
+0 92339 (Train Base 6 x 28 with 6 Holes and Twin 2 x 2 Cutouts): the shadow library has no file for it, so nothing
+0 joined it from below - a tram's bogies and wheels had nothing to go on. From its own geometry: a stud hole under
+0 each of its 160 studs (the deck's underside 8 below its top, the two 2 x 2 cutouts at x = +-30, +-50 left out) and
+0 the six round holes on its middle line at x = +-160, +-180, +-200, through the deck with a wider mouth on top
+0 (written as its shorter twin 92088's are)
+0 FILE 92339.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-170 8 0] [grid=C 11 C 6 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=170 8 0] [grid=C 11 C 6 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -40] [grid=C 6 C 2 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 40] [grid=C 6 C 2 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 2 C 2 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 6 8   R 8 4] [pos=-180 8 0] [grid=C 3 1 20 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 6 8   R 8 4] [pos=180 8 0] [grid=C 3 1 20 0]
+0 53401 (Train Track 6 Studs Wide Straight): the shadow library has no file for its subparts, so a straight track
+0 joined neither the track beside it nor the baseplate under it (a tram stop's rails were held down by plates laid
+0 over their ends). Its interlocking end is the curved track's (53400s02, the same peg at z=20 and socket at
+0 z=-20): the same two track joints as the curved one's anticlockwise end (53400s03). Under each of its three inner
+0 sleepers, at both ends, a cavity grips two studs either side of the round peg at z=+-70 (stud3), as under a
+0 1 x 2 plate: four stud holes per sleeper, 4 deep from the underside 8 below the top of the sleeper.
+0 FILE s/53401s02.dat
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=F] [bounding=cyl 30 4] [pos=0 4 -20] [ori=-1 0 0 0 1 0 0 0 -1]
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=M] [bounding=cyl 30 4] [pos=0 4 20]
+0 FILE s/53401s01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -70] [grid=C 2 1 20 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 70] [grid=C 2 1 20 0]
+0 9V track (74746 straight, 74747 curve, the 75541/75542 points): the shadow library's snaps are on the old
+0 subparts (2865s01 to s04), which LDraw has since renamed and cut anew (2865as01 ..., 2867as04, 2867as05), so
+0 today's 9V track joined nothing - neither the track beside it nor the baseplate under it, and a point could not
+0 be put at the end of a straight. Put back on the three end sleepers every 9V straight, curve and point ends
+0 with: the 9V end's interlocking joint (a peg and a socket either side of the middle line, at the end face, as
+0 the shadow had it on 2865s04), and a stud hole under the end sleeper at z = +-10, +-30, +-70 (from below, a
+0 cavity 5.5 deep over each: measured). 2867as04 is the other two turned half round (the track behind its face
+0 is on its +x side).
+0 FILE s/2865as01.dat
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=M] [bounding=cyl 30 4] [pos=0 4 20]
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=F] [bounding=cyl 30 4] [pos=0 4 -20] [ori=-1 0 0 0 1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -70]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 70]
+0 FILE s/2867as05.dat
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=M] [bounding=cyl 30 4] [pos=0 4 20]
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=F] [bounding=cyl 30 4] [pos=0 4 -20] [ori=-1 0 0 0 1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -70]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 70]
+0 FILE s/2867as04.dat
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=M] [bounding=cyl 30 4] [pos=0 4 -20] [ori=-1 0 0 0 1 0 0 0 -1]
+0 !LDCAD SNAP_GEN [group=traintrk] [gender=F] [bounding=cyl 30 4] [pos=0 4 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 -70]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 -30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 70]
+0 4092a / 4092b (Train Bogie Plate with Long / Short Pin; Rebrickable's 4092 / 4025, in nearly half the train sets
+0 since 2006): the shadow library has no file for them, so nothing joined them from below - LEGO's own bogie (the
+0 plate's pin up in a base's round hole, the wheel holders 2878 under it) could not be built. A plate's underside:
+0 a stud hole under each of its 6 x 4 places (its 15 tubes at x = -40..40, z = -20..20), the underside 8 below the
+0 top, as the 4 x 6 plate 3032 has them
+0 FILE 4092a.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 6 C 4 20 20]
+0 FILE 4092b.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 6 C 4 20 20]
+0 64424 / 91968 / 29085 (Train Buffer Beam for Sealed Magnet, Types 1-3; with their magnets 64424c01, 91968c01,
+0 29085c01): no connector at all, so seats() found nothing for the coupler of a train (round 37). Their centre part
+0 (s\64424s01) is a 2 x 2 plate's middle: one tube under its top, at (0, 4, 0) as a plate's, and the magnet's arm
+0 reaching out at z = -30. Official models lay it among plates as a plate (10277: its underside on the studs of the
+0 plates below, plates over it): a stud hole under each of its 2 x 2 places, the underside 8 below the top
+0 FILE 64424.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 2 C 2 20 20]
+0 FILE 91968.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 2 C 2 20 20]
+0 FILE 29085.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 2 C 2 20 20]
+0 87574 (Electric Power Functions Train Motor): its two axle tubes (u9433, across the motor at y = 42, z = +-60, 80
+0 long) had no connector, so the four wheels it runs on could not go on and a train's motor ran on nothing (round 37).
+0 As the motor comes (88002: the motor, two axles 6 and four wheels; 10233 lays them so): an axle 3706 goes through
+0 each tube, a wheel 55423 on each of its ends
+0 FILE 87574.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 80] [center=true] [slide=true] [pos=0 42 -60] [ori=0 -1 0 1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 80] [center=true] [slide=true] [pos=0 42 60] [ori=0 -1 0 1 0 0 0 0 1]

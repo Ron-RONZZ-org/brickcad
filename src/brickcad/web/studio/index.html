@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brickcad studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="static/css/studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./static/vendor/three.module.min.js",
+    "three/addons": "./static/vendor/three-addons.min.js",
+    "three-mesh-bvh": "./static/vendor/three-mesh-bvh.min.js",
+    "three-gpu-pathtracer": "./static/vendor/three-gpu-pathtracer.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><span class="mark"></span>brickcad <em>studio</em></div>
+    <div class="model">
+      <select id="examples" title="Open a model">
+        <option value="">Open…</option>
+      </select>
+      <span id="folder" class="folder hidden"></span>
+      <span id="model-name">—</span>
+      <span id="live" class="live" title="The page follows the model as it changes (an agent building it)"></span>
+    </div>
+    <div class="seg" id="history" role="group" aria-label="History">
+      <button id="btn-undo" class="icon" title="Undo (⌘Z / Ctrl+Z)">&#8630;</button>
+      <button id="btn-redo" class="icon" title="Redo (⇧⌘Z / Ctrl+Y)">&#8631;</button>
+    </div>
+    <button id="btn-save" title="Save the model as an .mpd file">Save</button>
+    <div class="spacer"></div>
+    <div class="seg" id="look" role="group" aria-label="Look">
+      <button data-look="photo" class="on" title="Photo-real: the model on a desk">Photo</button>
+      <button data-look="instructions" title="Building-instructions look: flat colours, black edges">Instructions</button>
+    </div>
+    <button id="btn-pt" class="toggle" title="Path tracing (off when the page opens): when the view is still, the picture converges to a photo-real render">Path tracing</button>
+    <button id="btn-render" title="Render a still at full quality and save it">Render still</button>
+    <button id="btn-shot" title="Save the view as a PNG">Snapshot</button>
+    <button id="btn-settings" class="icon" title="Settings" aria-label="Settings">&#9881;</button>
+  </header>
+
+  <main id="stage">
+    <canvas id="view"></canvas>
+    <div id="labels"></div>
+    <div id="hud"><span id="hud-mode">Real-time</span><span id="hud-samples"></span></div>
+    <div id="empty-hint" class="hidden">No parts yet: they appear on the desk as the model is built.</div>
+    <div id="viewbar">
+      <button data-view="iso" title="Three-quarter view">3/4</button>
+      <button data-view="front" title="Front">Front</button>
+      <button data-view="side" title="Side">Side</button>
+      <button data-view="top" title="Top">Top</button>
+      <button data-view="fit" title="Fit the model in the view (F; with parts selected, F fits them)">Fit</button>
+      <button data-view="step" id="view-step" class="hidden" title="Close in on where the parts of this step go">Step</button>
+      <span class="sep"></span>
+      <button id="cam-out" class="icon" title="Zoom out (−) — or the wheel, or a pinch, where the pointer is" aria-label="Zoom out">&minus;</button>
+      <button id="cam-in" class="icon" title="Zoom in (+) — or the wheel, or a pinch, where the pointer is" aria-label="Zoom in">+</button>
+      <span class="sep"></span>
+      <div class="seg" id="cam-drag" role="group" aria-label="What a drag does">
+        <button data-drag="turn" class="on" title="A drag turns the view round its centre. A right-drag, a middle-drag or a ⇧-drag moves it">Turn</button>
+        <button data-drag="move" title="A drag moves the view. A ⇧-drag turns it">Move</button>
+      </div>
+      <button id="cam-help" class="icon" title="How to turn, move and zoom the view" aria-label="Camera controls">?</button>
+    </div>
+    <div id="cam-keys" class="hidden">
+      <div><b>Turn</b><span>a drag · <kbd>⌥</kbd><kbd>⇧</kbd> arrows</span></div>
+      <div><b>Move</b><span>a right-, middle- or <kbd>⇧</kbd>-drag · <i>Move</i> on: a drag · <kbd>⌥</kbd> arrows</span></div>
+      <div><b>Zoom</b><span>the wheel or a pinch, toward the pointer · <kbd>+</kbd> <kbd>−</kbd></span></div>
+      <div><b>Centre</b><span>double-click a part: turns then go round it</span></div>
+      <div><b>Fit</b><span><kbd>F</kbd>: the model, or the parts selected</span></div>
+    </div>
+    <div id="toolbar">
+      <button data-tool="select" class="on" title="Select parts (click)">Select</button>
+      <button data-tool="measure" title="Measure: click two points">Measure</button>
+      <button data-tool="section" title="Cut the model open">Section</button>
+    </div>
+
+    <aside id="left" class="panel">
+      <section id="step-box" class="hidden">
+        <div class="step-head">
+          <span class="step-k">Step</span><b id="step-no"></b><span id="step-of" class="muted"></span>
+          <span class="spacer"></span><span id="step-count" class="muted small"></span>
+        </div>
+        <div id="step-parts"></div>
+        <div id="step-note" class="small muted"></div>
+        <label class="check small" title="Draw an outline round the parts the step brings in, while the replay waits at the step"><input id="step-outline" type="checkbox" checked> Outline the new parts</label>
+        <div class="keys muted small"><kbd>→</kbd> next step · <kbd>R</kbd> again · <kbd>←</kbd> back · <kbd>Space</kbd> play all</div>
+      </section>
+      <section>
+        <h2>Model</h2>
+        <div id="show-row" class="field hidden">
+          <span class="muted small">Showing</span>
+          <select id="show-model" title="Show one model of the file by itself - and edit its parts there"></select>
+        </div>
+        <dl id="facts"></dl>
+        <div class="row">
+          <button id="btn-check" title="Check the model: parts that collide, parts joined to nothing">Check</button>
+          <span id="check-sum" class="muted small"></span>
+        </div>
+        <ul id="problems" class="list hidden"></ul>
+      </section>
+      <section class="grow">
+        <h2>Parts <span id="bom-count" class="muted"></span></h2>
+        <ul id="bom"></ul>
+      </section>
+    </aside>
+
+    <aside id="right" class="panel">
+      <section id="sel-box">
+        <h2>Selection</h2>
+        <div id="sel-empty" class="muted">Click a part to see what it is - and to move, turn, recolour or delete it.</div>
+        <div id="sel"></div>
+        <div id="sel-joins" class="small"></div>
+        <div id="sub-row" class="note small hidden"></div>
+        <div id="edit-box" class="hidden">
+          <div class="edit-row">
+            <span class="lbl">Move</span>
+            <div class="pad">
+              <button data-move="away" class="away" title="Away from you (↑ key)">&#8593;</button>
+              <button data-move="left" class="left" title="Left (← key)">&#8592;</button>
+              <button data-move="near" class="near" title="Toward you (↓ key)">&#8595;</button>
+              <button data-move="right" class="right" title="Right (→ key)">&#8594;</button>
+            </div>
+            <div class="pad2">
+              <button data-move="up" title="Up (Page Up)">&#9650;</button>
+              <button data-move="down" title="Down (Page Down)">&#9660;</button>
+            </div>
+            <select id="move-step" title="How far one step goes: a stud across and a plate up or down - or half that, or 1 LDU (0.4 mm)">
+              <option value="20,8">stud</option>
+              <option value="10,4">½ stud</option>
+              <option value="1,1">LDU</option>
+            </select>
+          </div>
+          <div class="edit-row">
+            <span class="lbl">Turn</span>
+            <button data-rot="ccw" title="A quarter turn, counter-clockwise seen from above (R)">&#8634;</button>
+            <button data-rot="cw" title="A quarter turn, clockwise seen from above (⇧R)">&#8635;</button>
+            <button data-rot="tip" title="Tip it toward you, a quarter turn">Tip</button>
+            <button data-rot="roll" title="Roll it to the right, a quarter turn">Roll</button>
+            <button id="act-snap" title="Move it to the nearest place where it joins the model without colliding">Snap</button>
+          </div>
+          <div id="swing-row" class="edit-row hidden">
+            <span class="lbl">Swing</span>
+            <select id="swing-about" title="The part it turns on (a pin, an axle, a hinge)"></select>
+            <button data-swing="-15" title="Turn it 15° on that joint (and what hangs on it)">&minus;15°</button>
+            <button data-swing="15" title="Turn it 15° the other way">+15°</button>
+          </div>
+          <div class="edit-row">
+            <span class="lbl">Colour</span>
+            <button id="act-colour" class="colour-btn" title="Recolour"><span class="sw"></span><span class="nm"></span></button>
+            <span class="spacer"></span>
+            <button id="act-delete" class="danger" title="Delete (⌫)">Delete</button>
+          </div>
+        </div>
+        <div id="sel-actions" class="row hidden">
+          <button id="act-isolate" title="Show only the selected parts">Isolate</button>
+          <button id="act-hide" title="Hide the selected parts">Hide</button>
+          <button id="act-show" title="Show every part">Show all</button>
+          <button id="act-copy" title="Copy the part ids (to refer to them when talking to an agent)">Copy ids</button>
+        </div>
+      </section>
+      <section id="add-box">
+        <h2>Add a part</h2>
+        <input id="add-q" type="search" placeholder="brick 2 x 4 · technic beam 7 · 3001" autocomplete="off" spellcheck="false">
+        <ul id="add-results" class="list"></ul>
+        <div id="add-chosen" class="hidden">
+          <div class="edit-row">
+            <span id="add-name" class="chosen"></span>
+            <button id="add-colour" class="colour-btn" title="Its colour"><span class="sw"></span><span class="nm"></span></button>
+          </div>
+          <div class="row">
+            <button id="add-seats" title="Where it can go on the selected parts: point at one to see it there, click to put it there">On the selection</button>
+            <button id="add-free" title="Put it on the desk beside the model, to move into place (in an empty model: in the middle)">Beside the model</button>
+          </div>
+          <ul id="seat-list" class="list"></ul>
+        </div>
+      </section>
+      <section id="sticker-box" class="hidden">
+        <h2>Sticker</h2>
+        <div id="stk-what" class="muted small"></div>
+        <div id="stk-face-row" class="edit-row">
+          <span class="lbl">Face</span>
+          <select id="stk-face" title="The face of the part it goes on (pointed at: drawn on the part)"></select>
+        </div>
+        <textarea id="stk-text" rows="2" placeholder="BAKERY · 面包店 · 7" spellcheck="false"
+          title="What it says (Return: a new line)"></textarea>
+        <div class="edit-row">
+          <span class="lbl">Colours</span>
+          <button id="stk-bg" class="colour-btn" title="The sticker's colour (Trans Clear: the part shows through)"><span class="sw"></span><span class="nm"></span></button>
+          <button id="stk-ink" class="colour-btn" title="The letters' colour"><span class="sw"></span><span class="nm"></span></button>
+        </div>
+        <div class="edit-row">
+          <span class="lbl">Letters</span>
+          <select id="stk-font" title="The letters' kind">
+            <option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option>
+          </select>
+          <label class="check small"><input id="stk-border" type="checkbox"> border</label>
+          <label class="check small"><input id="stk-vertical" type="checkbox"> top to bottom</label>
+        </div>
+        <div class="row">
+          <button id="stk-put" class="primary" title="Print it and put it on that face (one step: undo takes it off)">Put it on</button>
+          <button id="stk-sheet" title="Every sticker of the model on A4, at true size, to print and cut out">Sheet to print</button>
+        </div>
+        <div id="stk-note" class="small"></div>
+      </section>
+      <section id="section-box" class="hidden">
+        <h2>Section</h2>
+        <div class="seg small" id="sec-axis">
+          <button data-axis="x" class="on">X</button><button data-axis="y">Y</button><button data-axis="z">Z</button>
+        </div>
+        <input id="sec-pos" type="range" min="0" max="1000" value="500">
+        <label class="check"><input id="sec-flip" type="checkbox"> other side</label>
+        <p class="muted small">Real-time view only: path tracing shows the whole model.</p>
+      </section>
+      <section id="measure-box" class="hidden">
+        <h2>Measure</h2>
+        <p class="muted small">Click two points on the model.</p>
+        <div id="measure-out"></div>
+      </section>
+    </aside>
+
+    <div id="palette" class="panel floating hidden">
+      <h2 id="palette-title">Colour</h2>
+      <div id="palette-common" class="swatches"></div>
+      <select id="palette-all"><option value="">All colours…</option></select>
+    </div>
+
+    <div id="settings" class="panel floating hidden">
+      <h2>Settings</h2>
+      <label>Room light
+        <select id="set-env">
+          <option value="artist_workshop">Workshop (window, warm)</option>
+          <option value="lebombo">Bright room (daylight)</option>
+          <option value="studio">Studio (soft, neutral)</option>
+        </select>
+      </label>
+      <label>Light from <input id="set-envrot" type="range" min="-180" max="180" value="0"></label>
+      <label>Exposure <input id="set-exposure" type="range" min="-2" max="2" step="0.05" value="0"></label>
+      <label>Depth of field <select id="set-dof">
+        <option value="0">off</option><option value="11">f/11</option><option value="5.6" selected>f/5.6</option>
+        <option value="2.8">f/2.8</option></select></label>
+      <label class="check"><input id="set-logos" type="checkbox" checked> Logo on studs</label>
+      <label class="check"><input id="set-seams" type="checkbox" checked> Gaps between parts</label>
+      <label class="check"><input id="set-table" type="checkbox" checked> Desk</label>
+      <label class="check"><input id="set-ao" type="checkbox" checked> Ambient occlusion (real-time)</label>
+    </div>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      <div id="loading-text">Loading…</div>
+      <div class="bar"><div id="loading-bar"></div></div>
+    </div>
+    <div id="toast"></div>
+  </main>
+
+  <footer id="bottom">
+    <div class="tabs" role="tablist">
+      <button data-tab="build" class="on" role="tab">Build</button>
+      <button data-tab="motion" role="tab">Motion</button>
+    </div>
+    <div id="build-ctrl" class="ctrl">
+      <button id="b-start" class="icon" title="Back to the start: every part on the desk (Home)" disabled>&#9198;</button>
+      <button id="b-play" class="icon play" title="Play the whole building, on to the end (Space)" disabled>&#9654;</button>
+      <button id="b-end" class="icon" title="The model finished (End)" disabled>&#9197;</button>
+      <span class="sep"></span>
+      <button id="b-prev" class="icon" title="Back a step (←)" disabled>&#9664;</button>
+      <button id="b-again" title="Play this step again (R)" disabled>&#8635; Again</button>
+      <button id="b-next" class="primary" title="Play the next step, then stop - to build it (→)" disabled>Next step &#9654;</button>
+      <input id="b-slider" type="range" min="0" max="1" value="1" step="1" disabled>
+      <span id="b-label" class="label"></span>
+      <select id="b-speed" title="Speed">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+      </select>
+    </div>
+    <div id="motion-ctrl" class="ctrl hidden">
+      <select id="m-list"><option value="">Mechanisms…</option></select>
+      <button id="m-play" class="icon play" title="Play the motion">&#9654;</button>
+      <input id="m-slider" type="range" min="0" max="1000" value="0">
+      <button id="m-reset" class="icon" title="Back to the model as built: the motions made so far are let go of" disabled>&#8634;</button>
+      <span id="m-label" class="label"></span>
+      <span id="m-info" class="muted small"></span>
+    </div>
+  </footer>
+</div>
+<script type="module" src="static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+0 FILE beam_on_a_turning_axle.ldr
+0 beam_on_a_turning_axle
+0 Name: beam_on_a_turning_axle.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 3703.dat
+0 !BRICKCAD ID p2
+1 72 0 -8 10 1 0 0 0 1 0 0 0 1 3020.dat
+0 !BRICKCAD ID p3
+1 72 0 24 10 1 0 0 0 1 0 0 0 1 3020.dat
+0 !BRICKCAD ID p4
+1 0 0 10 10 0 0 1 0 1 0 -1 0 0 3706.dat
+0 !BRICKCAD ID p5
+1 4 0 10 20 0 0 1 1 0 0 0 1 0 32316.dat
+0 !BRICKCAD ID p6
+1 71 0 10 40 1 0 0 0 1 0 0 0 1 3648b.dat
+0 !BRICKCAD ID p7
+1 71 0 10 -20 1 0 0 0 1 0 0 0 1 3713.dat
+0 !BRICKCAD ID p8
+1 72 -120 -8 0 1 0 0 0 1 0 0 0 1 3023b.dat
+0 !BRICKCAD ID p9
+1 72 120 -8 0 1 0 0 0 1 0 0 0 1 3023b.dat
+0 STEP
+0 NOFILE

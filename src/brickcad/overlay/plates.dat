@@ -1,0 +1,53 @@
+0 brickcad connector overlay: plates and wings whose shadow data lacks the underside stud holes
+0 FILE 43722a.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 0] [grid=1 C 3 20 20]
+0 FILE 43723a.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 0] [grid=1 C 3 20 20]
+0 64566 (Plate 6 x 6 Hexagonal with Six Spokes and Clips): the shadow data steps two of its spokes' stud holes
+0 across the spoke instead of along it, so two holes stood between spokes and two under the spokes' outer studs
+0 were missing (a part could not go under (34.64, ±20)). Its own lines again, a hole under each of the 12 studs
+0 (where 64566.dat puts them) and the six clips in the order they had
+0 FILE 64566.dat
+0 !BRICKCAD REPLACE
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 40]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -40]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-34.641 8 -20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-17.321 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=17.321 8 10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=34.641 8 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=17.321 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=34.641 8 -20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-34.641 8 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-17.321 8 10]
+0 !LDCAD SNAP_CLP [radius=4] [length=8] [pos=0 8 60]
+0 !LDCAD SNAP_CLP [radius=4] [length=8] [pos=0 8 -60]
+0 !LDCAD SNAP_CLP [radius=4] [length=8] [pos=51.962 8 -30]
+0 !LDCAD SNAP_CLP [radius=4] [length=8] [pos=-51.962 8 -30]
+0 !LDCAD SNAP_CLP [radius=4] [length=8] [pos=-51.962 8 30]
+0 !LDCAD SNAP_CLP [radius=4] [length=8] [pos=51.962 8 30]
+0 1751 (Tile 4 x 4): the shadow library has nothing for it (its subpart 1751s01, of 2023, came after) - laid by
+0 cladding's panels and by paving it was joined to nothing (round 32's street block: "a 1751 tile with no
+0 connection points"). The stud holes under it, as under a 4 x 4 plate (3031)
+0 FILE s/1751s01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 4 C 4 20 20]
+0 8165 (Tile 4 x 8) and 6320 (Tile 6 x 8): nothing in the shadow library either - the stud holes under them, as
+0 under a plate of their size (paving lays them as slabs)
+0 FILE s/8165s01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 8 C 4 20 20]
+0 FILE s/6320s01.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 0] [grid=C 8 C 6 20 20]
+0 74611 (Plate 8 x 8 Round with Hole and Snapstud - a pot's or a flower bed's round base in Botanicals): its shadow
+0 data has the studs on top and the snap stud under its middle, and nothing else underneath, so it could not go on
+0 studs (a Botanicals pot stood on it as two pieces in physics()). 74611.dat has tubes under the whole plate (stug4
+0 rows, stud4 tubes, half tubes at the rim): a stud hole under each of its 44 studs, the underside 8 below the top
+0 FILE 74611.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -70] [grid=C 2 1 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -50] [grid=C 6 1 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -30] [grid=C 6 1 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 -10] [grid=C 8 1 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 10] [grid=C 8 1 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 30] [grid=C 6 1 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 50] [grid=C 6 1 20 20]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=0 8 70] [grid=C 2 1 20 20]

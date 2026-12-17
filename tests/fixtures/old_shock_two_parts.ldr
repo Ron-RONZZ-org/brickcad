@@ -1,0 +1,15 @@
+0 FILE old_shock_two_parts.ldr
+0 old_shock_two_parts
+0 Name: old_shock_two_parts.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 7 0 0 0 1 0 0 0 1 0 0 0 1 3702.dat
+0 !BRICKCAD ID p2
+1 0 -60 10 0 0 1 0 0 0 1 1 0 0 3706.dat
+0 !BRICKCAD ID p3
+1 7 -40 50 -20 1 0 0 0 1 0 0 0 1 2909.dat
+0 !BRICKCAD ID p4
+1 7 -40 150 -20 1 0 0 0 1 0 0 0 1 2910.dat
+0 STEP
+0 NOFILE

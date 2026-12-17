@@ -1,0 +1,21 @@
+0 FILE fast_arm_and_pin.ldr
+0 fast_arm_and_pin
+0 Name: fast_arm_and_pin.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 3702.dat
+0 !BRICKCAD ID p2
+1 0 -20 10 0 0 0.128276 0.991738 0 0.991738 -0.128276 -1 0 0 3706.dat
+0 !BRICKCAD ID p3
+1 0 20 10 0 0 0 1 0 1 0 -1 0 0 3706.dat
+0 !BRICKCAD ID p4
+1 71 -20 10 -30 0.991738 0.128276 0 -0.128276 0.991738 0 0 0 1 76244.dat
+0 !BRICKCAD ID p5
+1 72 20 10 -30 1 0 0 0 1 0 0 0 1 10928.dat
+0 !BRICKCAD ID p6
+1 4 20 10 30 1 0 0 0 0 -1 0 1 0 6632.dat
+0 !BRICKCAD ID p7
+1 1 0 10 20 0 1 0 0 0 1 1 0 0 6558.dat
+0 STEP
+0 NOFILE

@@ -1,0 +1,15 @@
+0 FILE pinned_bricks_on_a_plate.ldr
+0 pinned_bricks_on_a_plate
+0 Name: pinned_bricks_on_a_plate.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 3022.dat
+0 !BRICKCAD ID p2
+1 4 0 -24 -10 1 0 0 0 1 0 0 0 1 3700.dat
+0 !BRICKCAD ID p3
+1 1 0 -24 10 1 0 0 0 1 0 0 0 1 3700.dat
+0 !BRICKCAD ID p4
+1 0 0 -14 0 0 1 0 0 0 1 1 0 0 2780.dat
+0 STEP
+0 NOFILE

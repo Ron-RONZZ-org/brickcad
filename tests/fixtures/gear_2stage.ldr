@@ -1,0 +1,11 @@
+0 Two-stage reduction 8T->24T, 8T->24T driven by a PF motor (theoretical ratio 1/9)
+0 Name: gear_2stage.ldr
+0 Built from LegoTechnicSimulation's motor_gear.ldr and gear_mesh.ldr test fixtures (yoff/LegoTechnicSimulation 7db4596): axles along Z, 40 LDU apart.
+1 7 0 0 0 1 0 0 0 -1 0 0 0 -1 58121.dat
+1 0 0 0 10 0 0 1 0 1 0 -1 0 0 3705.dat
+1 14 0 0 30 1 0 0 0 1 0 0 0 1 3647.dat
+1 0 40 0 30 0 0 1 0 1 0 -1 0 0 3705.dat
+1 1 40 0 30 1 0 0 0 1 0 0 0 1 3648b.dat
+1 14 40 0 50 1 0 0 0 1 0 0 0 1 3647.dat
+1 0 80 0 50 0 0 1 0 1 0 -1 0 0 3705.dat
+1 1 80 0 50 1 0 0 0 1 0 0 0 1 3648b.dat

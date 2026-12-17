@@ -1,0 +1,26 @@
+0 brickcad connector overlay: what a figure holds (same syntax as the LDCad shadow library)
+0 37178 (Minifig Suitcase with Long Handle, closed -f1 and open -f2): no connector at all, so a traveller could not
+0 hold it - it stood loose beside them (train station, round 29). Its telescopic handle, on the male half, is a bar
+0 4 LDU round and 16 long between the two balls at its ends, across the case: a hand takes it as it takes the
+0 briefcase 4449's handle.
+0 FILE 37178k01.dat
+0 !LDCAD SNAP_CYL [gender=M] [caps=two] [secs=R 4 16] [center=true] [slide=true] [pos=0 4.25 34.25] [ori=0 1 0 -1 0 0 0 0 1]
+0 958 (Umbrella 8 x 8 with Square Tabs): no connector at all - a square's parasol could not be put on anything
+0 ("the part has no connectors", round 32's town square: a dish on an axle instead). The round hole under its
+0 middle - 5 LDU across the radius, into the dome - takes a bar, as a lamp's or an antenna's
+0 FILE 958.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 4 9] [pos=0 4 0]
+0 ... and the pole of its own stand 957, 5 LDU round as the hole is (the sets stand it 170 LDU over the stand:
+0 341, 347, 350, 3667): a beach's planner found the umbrella "took no seat" on its stand (round 34)
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 5 9] [pos=0 4 0]
+0 69947 (Minifig Violin): no connector at all - a busker could not hold one (round 32's town square: a guitar
+0 instead). Its neck, between the body (y -20) and the scroll (y -34.2), is round on its back, 4 LDU in radius,
+0 its fingerboard flat on the front: a hand takes it as it takes a guitar's neck (25975, 11640: a bar there).
+0 FILE 69947.dat
+0 !LDCAD SNAP_CYL [gender=M] [caps=two] [secs=R 4 14] [slide=true] [pos=0 -20 0]
+0 24067 (Minifig Bundled Baby with Stud Holder on Back): no connector at all - its stud holder is a stud tube
+0 (stud4) on its back, whose snap the shadow library leaves out, so a market's pram had a head on a blanket plate
+0 for its baby ("cannot be attached", round 33). The tube's hole, 6 LDU round and 8 deep, opens downward at
+0 y = 0: the baby lies on a stud, as a plate does
+0 FILE 24067.dat
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 8] [pos=0 0 0]

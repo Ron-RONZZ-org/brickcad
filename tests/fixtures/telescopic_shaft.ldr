@@ -1,0 +1,6 @@
+0 a telescopic drive shaft: the ball 77590 in the cup 52730, an axle 8 in the ball's sliding axle hole, the axle's far end fixed in a block that runs along two rails
+1 71 0 0 0 1 0 0 0 0 -1 0 1 0 32524.dat
+1 71 0 0 50 1 0 0 0 1 0 0 0 1 52730.dat
+1 71 0 0 50 1 0 0 0 1 0 0 0 1 77590.dat
+1 71 0 0 180 0 0 -1 0 1 0 1 0 0 3707.dat
+1 4 0 0 250 1 0 0 0 1 0 0 0 1 3713.dat

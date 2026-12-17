@@ -1,0 +1,551 @@
+{
+ "what": "mudguard -> wheel holder -> how far below the mudguard's top the holder's top is (LDU: how many times), in official models",
+ "arches": {
+  "50745": {
+   "4488": {
+    "below_top": {
+     "32": 102,
+     "24": 24,
+     "40": 4
+    },
+    "models": 30
+   },
+   "6157": {
+    "below_top": {
+     "24": 16,
+     "32": 8,
+     "48": 4
+    },
+    "models": 7
+   },
+   "4600": {
+    "below_top": {
+     "32": 8
+    },
+    "models": 3
+   }
+  },
+  "3788": {
+   "6157": {
+    "below_top": {
+     "24": 106,
+     "32": 11,
+     "40": 10,
+     "48": 1
+    },
+    "models": 77
+   },
+   "4600": {
+    "below_top": {
+     "24": 42,
+     "32": 21,
+     "40": 15,
+     "48": 2,
+     "16": 2
+    },
+    "models": 54
+   },
+   "2484c01": {
+    "below_top": {
+     "32": 4,
+     "24": 2
+    },
+    "models": 3
+   }
+  },
+  "44674": {
+   "6157": {
+    "below_top": {
+     "16": 52,
+     "24": 15,
+     "32": 5
+    },
+    "models": 53
+   },
+   "4600": {
+    "below_top": {
+     "24": 6,
+     "32": 6,
+     "40": 1
+    },
+    "models": 10
+   },
+   "2926": {
+    "below_top": {
+     "8": 1
+    },
+    "models": 1
+   }
+  },
+  "50947": {
+   "6157": {
+    "below_top": {
+     "32": 24,
+     "40": 4
+    },
+    "models": 8
+   }
+  },
+  "3787": {
+   "4600": {
+    "below_top": {
+     "32": 9,
+     "24": 8
+    },
+    "models": 13
+   }
+  },
+  "41854": {
+   "6157": {
+    "below_top": {
+     "16": 7,
+     "48": 2,
+     "8": 1
+    },
+    "models": 5
+   },
+   "4600": {
+    "below_top": {
+     "16": 1
+    },
+    "models": 1
+   }
+  },
+  "98282": {
+   "4488": {
+    "below_top": {
+     "24": 6,
+     "40": 4
+    },
+    "models": 3
+   },
+   "6157": {
+    "below_top": {
+     "32": 8
+    },
+    "models": 2
+   }
+  },
+  "60212": {
+   "4600": {
+    "below_top": {
+     "16": 5,
+     "40": 2,
+     "24": 1
+    },
+    "models": 3
+   },
+   "6157": {
+    "below_top": {
+     "32": 6,
+     "24": 1
+    },
+    "models": 5
+   }
+  },
+  "2513": {
+   "6157": {
+    "below_top": {
+     "32": 4
+    },
+    "models": 4
+   },
+   "4600": {
+    "below_top": {
+     "40": 2
+    },
+    "models": 2
+   }
+  },
+  "98835": {
+   "6157": {
+    "below_top": {
+     "16": 2
+    },
+    "models": 2
+   },
+   "11002": {
+    "below_top": {
+     "16": 1
+    },
+    "models": 1
+   }
+  },
+  "93587": {
+   "11002": {
+    "below_top": {
+     "16": 1
+    },
+    "models": 1
+   }
+  }
+ },
+ "wheels": {
+  "6157": {
+   "models": 138,
+   "kits": [
+    {
+     "rim": "51719",
+     "tyre": "50951",
+     "n": 428,
+     "pin_below_top": 5,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "6015",
+     "n": 128,
+     "pin_below_top": 5,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "3641",
+     "n": 70,
+     "pin_below_top": 5,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "87697",
+     "n": 36,
+     "pin_below_top": 5,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "60700",
+     "n": 32,
+     "pin_below_top": 5,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "74967",
+     "tyre": "30028b",
+     "n": 14,
+     "pin_below_top": 5,
+     "out": 42.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": 0,
+     "tyre_out": 5.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "56890",
+     "n": 12,
+     "pin_below_top": 5,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 5.0
+    },
+    {
+     "rim": "93593",
+     "tyre": "",
+     "n": 12,
+     "pin_below_top": 5,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    }
+   ]
+  },
+  "4600": {
+   "models": 153,
+   "kits": [
+    {
+     "rim": "4624",
+     "tyre": "3641",
+     "n": 321,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "6015",
+     "n": 224,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "4084",
+     "n": 96,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "",
+     "n": 28,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "87414",
+     "n": 16,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "93595",
+     "tyre": "",
+     "n": 14,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "4288",
+     "tyre": "",
+     "n": 12,
+     "pin_below_top": 5,
+     "out": 38.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "3139b",
+     "n": 10,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": 0,
+     "tyre_out": 0.0
+    }
+   ]
+  },
+  "4488": {
+   "models": 41,
+   "kits": [
+    {
+     "rim": "6014a",
+     "tyre": "6015",
+     "n": 109,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "87697",
+     "n": 38,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "6014bc01",
+     "tyre": "",
+     "n": 15,
+     "pin_below_top": 5,
+     "out": 36.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "60700",
+     "n": 12,
+     "pin_below_top": 5,
+     "out": 31.5,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 5.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "3641",
+     "n": 10,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "6014bc02",
+     "tyre": "",
+     "n": 4,
+     "pin_below_top": 4,
+     "out": 40.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "56890",
+     "n": 4,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 5.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "87414",
+     "n": 4,
+     "pin_below_top": 5,
+     "out": 30.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    }
+   ]
+  },
+  "2926": {
+   "models": 28,
+   "kits": [
+    {
+     "rim": "6014a",
+     "tyre": "6015",
+     "n": 38,
+     "pin_below_top": 5,
+     "out": 50.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "6014a",
+     "tyre": "87697",
+     "n": 16,
+     "pin_below_top": 5,
+     "out": 50.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "3139b",
+     "n": 15,
+     "pin_below_top": 5,
+     "out": 52.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": 0,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "3641",
+     "n": 10,
+     "pin_below_top": 5,
+     "out": 50.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "59895",
+     "n": 8,
+     "pin_below_top": 5,
+     "out": 50.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "",
+     "n": 7,
+     "pin_below_top": 5,
+     "out": 50.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "2470",
+     "tyre": "",
+     "n": 6,
+     "pin_below_top": 5,
+     "out": 50.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    },
+    {
+     "rim": "51719",
+     "tyre": "50951",
+     "n": 4,
+     "pin_below_top": 5,
+     "out": 50.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    }
+   ]
+  },
+  "2484c01": {
+   "models": 8,
+   "kits": [
+    {
+     "rim": "6014a",
+     "tyre": "6015",
+     "n": 20,
+     "pin_below_top": 21,
+     "out": 42.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 6.0
+    },
+    {
+     "rim": "4624",
+     "tyre": "4084",
+     "n": 6,
+     "pin_below_top": 21,
+     "out": 42.0,
+     "rim_faces_out": -1,
+     "tyre_faces_out": -1,
+     "tyre_out": 0.0
+    }
+   ]
+  }
+ },
+ "what_wheels": "wheel holder -> the rims and tyres official sets put on its pins (how many times; the rim's middle under the holder's top, LDU)"
+}

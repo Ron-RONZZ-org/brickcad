@@ -1,0 +1,19 @@
+0 FILE gear_drawn_off_its_axle.ldr
+0 gear_drawn_off_its_axle
+0 Name: gear_drawn_off_its_axle.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 32524.dat
+0 !BRICKCAD ID p2
+1 0 0 -20 -20 0 1 0 1 0 0 0 0 -1 3705.dat
+0 !BRICKCAD ID p3
+1 0 0 -20 20 0 1 0 1 0 0 0 0 -1 3705.dat
+0 !BRICKCAD ID p4
+1 71 0 -40 0 1 0 0 0 1 0 0 0 1 32524.dat
+0 !BRICKCAD ID p5
+1 71 2 -20 -20 1 0 0 0 0 1 0 -1 0 24505.dat
+0 !BRICKCAD ID p6
+1 72 0 -20 20 1 0 0 0 0 -1 0 1 0 10928.dat
+0 STEP
+0 NOFILE

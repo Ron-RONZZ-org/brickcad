@@ -1,0 +1,23 @@
+# environments, caches, editors
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.idea/
+.claude/
+.DS_Store
+
+# what the tools write, and local snapshots of the tree
+brickcad_out/
+backups/
+
+# third-party data: fetched, never committed
+#   data/    the LDraw library and the LDCad shadow library (scripts/bootstrap.sh), Rebrickable's tables
+#   corpus/  official and community models (scripts/fetch_omr.py, scripts/find_github_models.py)
+/data/
+/corpus/
+tests/fixtures/42102-parts.csv
+
+# the five films are kept with the website, not with the code
+/docs/assets/films

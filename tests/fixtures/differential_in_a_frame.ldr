@@ -1,0 +1,8 @@
+0 a differential in a 5 x 7 frame: the housing on the two half shafts, its planet on its pin, a side gear on each shaft
+1 71 0 0 0 1 0 0 0 -1 0 0 0 -1 64178.dat
+1 71 -40 0 0 1 0 0 0 -0.7071 -0.7071 0 0.7071 -0.7071 4519.dat
+1 71 40 0 0 1 0 0 0 -0.7071 -0.7071 0 0.7071 -0.7071 4519.dat
+1 72 0 0 0 0 0 1 -1 0 0 0 -1 0 62821.dat
+1 19 0 0 17 0 -1 0 -1 0 0 0 0 -1 6589.dat
+1 19 -17 0 0 0 0 1 0 1 0 -1 0 0 6589.dat
+1 19 17 0 0 0 0 -1 0 1 0 1 0 0 6589.dat

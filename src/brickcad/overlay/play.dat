@@ -1,0 +1,10 @@
+0 brickcad connector overlay: play features (same syntax as the LDCad shadow library)
+0 15303 (Bar 1 x 8 with Round End - the spring shooter's projectile): its shooter snap is turned a quarter turn about
+0 the bar from the shooter's (u9211 / u9211c01 in 15400, 46528): seated by it, the projectile's key - the ridge along
+0 its top - stood sideways and ran 2 LDU into the barrel's wall, so seats() said every seat collides and attach() put
+0 the projectile upright on a stud instead (a Star Wars fighter, round 37). Its own lines again, the snap's frame turned
+0 so that the projectile goes in as the official models have it (75155: unturned, key up).
+0 FILE 15303.dat
+0 !BRICKCAD REPLACE
+0 !LDCAD SNAP_CYL [gender=M] [caps=B] [secs=R 4 61   R 5.5 9   R 4 35.9   R 4 45.1] [slide=true] [ori=1 0 0 0 0 -1 0 1 0]
+0 !LDCAD SNAP_GEN [group=shooter] [gender=M] [bounding=cyl 8 25] [pos=0 0 -111] [ori=0 0 1 -1 0 0 0 -1 0]

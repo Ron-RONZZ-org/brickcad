@@ -1,0 +1,25 @@
+0 FILE differential_two_pinions.ldr
+0 differential_two_pinions
+0 Name: differential_two_pinions.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 64179.dat
+0 !BRICKCAD ID p2
+1 71 40 0 0 1 0 0 0 1 0 0 0 1 4519.dat
+0 !BRICKCAD ID p3
+1 71 -40 0 0 1 0 0 0 1 0 0 0 1 4519.dat
+0 !BRICKCAD ID p4
+1 72 0 0 0 0 0 -1 0 -1 0 -1 0 0 62821.dat
+0 !BRICKCAD ID p5
+1 72 0 0 -68 0 -1 0 0 0 -1 1 0 0 87083.dat
+0 !BRICKCAD ID p6
+1 19 0 0 -40 0 -1 0 1 0 0 0 0 1 32269.dat
+0 !BRICKCAD ID p7
+1 0 0 0 70 0 -1 0 0 0 1 -1 0 0 3705.dat
+0 !BRICKCAD ID p8
+1 19 0 0 40 0 -1 0 1 0 0 0 0 1 32269.dat
+0 !BRICKCAD ID p9
+1 71 0 0 80 0 -1 0 1 0 0 0 0 1 3713.dat
+0 STEP
+0 NOFILE

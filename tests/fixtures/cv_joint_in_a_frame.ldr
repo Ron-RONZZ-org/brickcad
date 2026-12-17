@@ -1,0 +1,8 @@
+0 the small constant-velocity joint (92906 on 32494) between two shafts in a frame of two beams
+1 71 0 0 0 1 0 0 0 0 -1 0 1 0 32524.dat
+1 71 0 0 120 1 0 0 0 0 -1 0 1 0 32524.dat
+1 71 0 -60 60 0 0 -1 0 1 0 1 0 0 3707.dat
+1 71 0 60 60 0 0 -1 0 1 0 1 0 0 3707.dat
+1 71 0 0 35 1 0 0 0 1 0 0 0 1 92906.dat
+1 71 0 0 35 1 0 0 0 1 0 0 0 1 32494.dat
+1 71 0 0 95 0 0 -1 0 1 0 1 0 0 3705.dat

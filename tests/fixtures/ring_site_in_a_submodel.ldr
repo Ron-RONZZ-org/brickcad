@@ -1,0 +1,32 @@
+0 FILE repro_3.ldr
+0 repro_3
+0 Name: repro_3.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 20 0 -70 0 0 1 1 0 0 0 1 0 32524.dat
+0 !BRICKCAD ID p2
+1 71 20 0 70 0 0 1 1 0 0 0 1 0 32524.dat
+0 !BRICKCAD ID p21
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 site.ldr
+0 STEP
+0 NOFILE
+0 FILE site.ldr
+0 site
+0 Name: site.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p3
+1 0 0 0 -50 0 0 -1 0 1 0 1 0 0 3705.dat
+0 !BRICKCAD ID p4
+1 0 0 0 50 0 0 -1 0 1 0 1 0 0 3705.dat
+0 !BRICKCAD ID p5
+1 4 0 0 0 -1 0 0 0 -1 0 0 0 1 18948.dat
+0 !BRICKCAD ID p6
+1 72 0 0 0 -1 0 0 0 -1 0 0 0 1 18947.dat
+0 !BRICKCAD ID p7
+1 4 0 0 -40 0 1 0 1 0 0 0 0 -1 18946.dat
+0 !BRICKCAD ID p8
+1 4 0 0 40 0 1 0 1 0 0 0 0 -1 18946.dat
+0 STEP
+0 NOFILE

@@ -1,0 +1,23 @@
+0 FILE embedded_gear_that_has_moved.ldr
+0 embedded_gear_that_has_moved
+0 Name: embedded_gear_that_has_moved.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 72 0 0 27 -1 0 0 0 1 0 0 0 -1 6589.dat
+0 !BRICKCAD ID p2
+1 72 -17 0 0 0 0 -1 -1 0 0 0 1 0 77777 - 32198.dat
+0 !BRICKCAD ID p3
+1 0 0 0 47 0 -1 0 0 0 1 -1 0 0 3705.dat
+0 !BRICKCAD ID p4
+1 0 -37 0 0 1 0 0 0 -1 0 0 0 -1 3705.dat
+0 STEP
+0 NOFILE
+
+0 FILE 77777 - 32198.dat
+0 32198
+0 Name: 77777 - 32198.dat
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Part
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 32198a.dat
+0 NOFILE

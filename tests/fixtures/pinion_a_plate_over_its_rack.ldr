@@ -1,0 +1,21 @@
+0 FILE repro_4.ldr
+0 repro_4
+0 Name: repro_4.ldr
+0 Author: brickcad
+0 !LDRAW_ORG Unofficial_Model
+0 !BRICKCAD ID p1
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 3034.dat
+0 !BRICKCAD ID p2
+1 71 0 -8 10 1 0 0 0 1 0 0 0 1 3743.dat
+0 !BRICKCAD ID p3
+1 71 0 -8 -10 1 0 0 0 1 0 0 0 1 3023b.dat
+0 !BRICKCAD ID p4
+1 71 0 -16 -10 1 0 0 0 1 0 0 0 1 3023b.dat
+0 !BRICKCAD ID p5
+1 71 0 -40 -10 1 0 0 0 1 0 0 0 1 3700.dat
+0 !BRICKCAD ID p6
+1 0 0 -30 0 0 0 -1 0 1 0 1 0 0 4519.dat
+0 !BRICKCAD ID p7
+1 71 0 -30 10 1 0 0 0 1 0 0 0 1 3647.dat
+0 STEP
+0 NOFILE
