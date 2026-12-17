@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://yuezhouhu.github.io/projects/brickcad/">Website</a> ·
   <a href="https://yuezhouhu.github.io/projects/brickcad/#films">Films</a> ·
+  <a href="https://github.com/yuezhouhu/brickcad-examples">Demos</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#from-a-request-to-a-model">Models</a> ·
   <a href="#eight-themes-distilled-into-skills">Themes</a> ·
