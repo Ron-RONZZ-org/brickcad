@@ -1229,7 +1229,14 @@ differentials and gear trains are all solved the same way.
 `save_model(path)` (MPD; ids are kept; unknown lines preserved; a name alone goes into the folder you work in,
 your project's - where the person looks for it; save as the build goes, after each stage: a model only in the
 session is lost if the server stops), `bom(export="csv"|"bricklink")`,
-`make_instructions()` (HTML + PDF). `open_studio()` is brickcad's interface for the person: the model on a
+`make_instructions()` (HTML + PDF, the cover as its first page). Set the cover details on the model as
+design properties with `set_design_properties(title=..., logo=..., intended_age="8+", set_number="10300")`
+(kept in the file as `0 !BRICKCAD TITLE|LOGO|AGE|SETNUM` lines; `""` clears one, an omitted one is unchanged);
+`make_cover()` draws the cover alone - A4 portrait at 300 DPI by default (`dpi=`, `page=`), the model on a cream
+card in brand navy and yellow, the bundled brickcad wordmark or a custom PNG/JPEG/WebP/SVG logo (relative logo
+paths resolve beside the model file or in the output folder), the title falling back to the model name, and
+age/set-number badges only where set (`title=`, `logo=`, `intended_age=`, `set_number=` override the properties).
+`open_studio()` is brickcad's interface for the person: the model on a
 desk, photo-real, its building replayed part by part, its mechanisms set going - one motion after another,
 each from where the last left the model (a boom raised stays up while its jib goes out; the model's own
 lines are not touched by that). Open it whenever they ask to

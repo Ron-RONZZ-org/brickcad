@@ -579,6 +579,19 @@ class Session:
             if step in mdl.step_lines or (mdl.refs and step > mdl.refs[-1].step):
                 mdl.end_step = mdl.step_lines.pop(mdl.refs[-1].step, "") if mdl.refs else ""
             mdl.tail = buf
+            # design-document properties (cover title/logo/age/set number) may stand anywhere a comment line can:
+            # read them out of the header, before parts, or the tail; to_text writes them back in one place
+            from . import properties as _properties
+            props_ = {}
+            hdr_props, mdl.header = _properties.parse_lines(mdl.header)
+            props_.update(hdr_props)
+            for ref_ in mdl.refs:
+                if ref_.pre:
+                    pre_props, ref_.pre = _properties.parse_lines(ref_.pre)
+                    props_.update(pre_props)
+            tail_props, mdl.tail = _properties.parse_lines(mdl.tail)
+            props_.update(tail_props)
+            mdl.properties = props_
             mdl.nofile = nofile
             self.models[name] = mdl
         # the stickers of a file read: the part each is on, so that they go with their parts - looked for the
@@ -612,6 +625,7 @@ class Session:
             mdl.floor = None
             mdl.loose_ok = {}
             mdl.stuck = {}
+            mdl.properties = dict(getattr(mdl, "properties", None) or {})
             mdl.reserved = {}
             mdl.reserved_why = {}
             mdl.plot = None
@@ -703,8 +717,46 @@ class Session:
                         keep.append(ln)
                 else:
                     keep.append(ln)
+            from . import properties as _properties
+            tail_props, keep = _properties.parse_lines(keep)
+            if tail_props:
+                mdl.properties.update(tail_props)
             mdl.tail = keep
         return mdl.poses
+
+    def properties(self, model: str | None = None) -> dict:
+        """The design-document properties of the model (title, logo, intended age, set number): values from the
+        `0 !BRICKCAD TITLE|LOGO|AGE|SETNUM` comment lines, empty fields left out."""
+        mdl = self.model(model)
+        self._poses(mdl)
+        return {k: v for k, v in getattr(mdl, "properties", {}).items() if v}
+
+    _UNSET = object()
+
+    def set_properties(self, title=_UNSET, logo=_UNSET, intended_age=_UNSET, set_number=_UNSET,
+                       model: str | None = None) -> dict:
+        """Set design-document properties (one undo step): `title`, `logo`, `intended_age`, `set_number`.
+        Strings are trimmed; `""` clears a property, omitted fields are left as they are."""
+        from . import properties as _properties
+        mdl = self.model(model)
+        self._poses(mdl)
+        given = {}
+        for field, value in (("title", title), ("logo", logo), ("intended_age", intended_age),
+                             ("set_number", set_number)):
+            if value is not self._UNSET:
+                given[field] = _properties.clean(value, field)
+        now = getattr(mdl, "properties", None)
+        if now is None:
+            now = mdl.properties = {}
+        changes = {k: v for k, v in given.items() if now.get(k) != v}
+        if changes:
+            self._snapshot()
+            for field, value in changes.items():
+                if value:
+                    now[field] = value
+                else:
+                    now.pop(field, None)
+        return dict(properties={k: v for k, v in now.items() if v}, changed=sorted(changes), rev=self.rev)
 
     def keep_pose(self, name: str, model: str | None = None) -> dict:
         """Remember how the model stands now under a name (kept in the file when it is saved)."""
@@ -886,6 +938,8 @@ class Session:
                 # any other program
                 for rid, M_ in pose_.items():
                     out.append(POSE_TAG + f"{pname} {rid} " + _nums(M_))
+            from . import properties as _properties
+            out += _properties.to_lines(getattr(mdl, "properties", {}))
             out += mdl.tail
             if not plain and getattr(mdl, "nofile", True):
                 out.append("0 NOFILE")
@@ -7493,14 +7547,18 @@ class Session:
                 if r.name in self.models:
                     uses.setdefault(r.name, []).append(f"{m_}:{r.id}")
         mdl = self.models[mname]
-        return dict(model=mname, parts=n_parts, size_ldu=[round(float(v), 1) for v in size],
-                    size_studs=[round(float(size[0]) / 20, 1), round(float(size[2]) / 20, 1)],
-                    height_bricks=round(float(size[1]) / 24, 1),
-                    kinds=dict(sorted(kinds.items(), key=lambda kv: -kv[1])[:15]),
-                    submodels={n: dict(parts=1 if flex_(n) else len(self.models[n].refs), used_in=uses.get(n, []),
-                                       **({"one_part": "a flexible part drawn in sections"} if flex_(n) else {}))
-                               for n in self.models if n != self.main},
-                    steps=len({r.step for r in mdl.refs}), rev=self.rev)
+        out = dict(model=mname, parts=n_parts, size_ldu=[round(float(v), 1) for v in size],
+                   size_studs=[round(float(size[0]) / 20, 1), round(float(size[2]) / 20, 1)],
+                   height_bricks=round(float(size[1]) / 24, 1),
+                   kinds=dict(sorted(kinds.items(), key=lambda kv: -kv[1])[:15]),
+                   submodels={n: dict(parts=1 if flex_(n) else len(self.models[n].refs), used_in=uses.get(n, []),
+                                      **({"one_part": "a flexible part drawn in sections"} if flex_(n) else {}))
+                              for n in self.models if n != self.main},
+                   steps=len({r.step for r in mdl.refs}), rev=self.rev)
+        props = self.properties(mname)
+        if props:
+            out["design_properties"] = props
+        return out
 
     def physics(self, model: str | None = None, drive: str | None = None) -> dict:
         """Stability (centre of mass over the feet, weak stud joints) and mechanism (bodies, gear ratios;
@@ -9144,7 +9202,8 @@ def animate_turn(session: Session, rid, about, angle, path, frames=24, model=Non
 
 
 def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0, pdf=True,
-                 max_parts_per_step: int = 0, views=None, check_only: bool = False, models=None) -> dict:
+                 max_parts_per_step: int = 0, views=None, check_only: bool = False, models=None,
+                 cover: bool = True) -> dict:
     """Step-by-step building instructions: one picture per step (new parts in full colour, earlier ones
     washed out, a parts callout with counts), submodels before the models that use them; HTML and PDF.
     A step whose new parts all go on underneath what is there is drawn from below. views: {page number (from 1)
@@ -9720,9 +9779,16 @@ def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0
             sticker_pages.append(dict(file=name, kinds=kinds_))
     except Exception:
         sticker_pages = []
+    # the cover: A4 portrait at 300 DPI, from the model's design properties (title, logo, age, set number)
+    cover_info, cover_file = None, None
+    if cover:
+        from .cover import make_cover as _make_cover
+        cover_file = out / "cover.png"
+        cover_info = _make_cover(session, cover_file)
     html = ["<!doctype html><meta charset=utf-8><title>Instructions</title>",
             "<style>body{font:14px system-ui;margin:20px;background:#fff}img{max-width:100%;border:1px solid #ddd;margin:8px 0}</style>",
-            f"<h1>{Path(session.main).stem}</h1><p>{len(pages)} steps</p>"]
+            f"<h1>{cover_info['title'] if cover_info else Path(session.main).stem}</h1><p>{len(pages)} steps</p>",
+            *(["<p><img src='cover.png' alt='cover'></p>"] if cover_info else [])]
     # what each step takes, in words under its heading (the picture's parts box, to be read by a program too)
     names_ = {}
     try:
@@ -9758,6 +9824,8 @@ def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0
                     f"</ul><img src='{p_['file']}'>")
     (out / "index.html").write_text("\n".join(html))
     res = dict(steps=len(pages), html=str(out / "index.html"))
+    if cover_info:
+        res["cover"] = str(cover_file)
     if sheet_ and sticker_pages:
         res["stickers"] = dict(n=len(sticker_pages[0]["kinds"]), copies=sheet_.get("copies"), sheet=sheet_.get("pdf"),
                                what="a page after the steps shows them numbered as the steps do; the sheet prints "
@@ -9795,7 +9863,13 @@ def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0
                               "part and seen straight on, with its number")
     if pdf and pages:
         ims = [Image.open(out / p_["file"]).convert("RGB") for p_ in pages + pose_pages + string_pages + sticker_pages]
-        ims[0].save(out / "instructions.pdf", save_all=True, append_images=ims[1:])
+        if cover_file is not None and Path(cover_file).is_file():
+            # (the PDF's pages are laid at 150 DPI: the cover's A4 page is resized to that resolution so its
+            # MediaBox stays A4; the standalone cover.png remains 300 DPI)
+            cov = Image.open(cover_file).convert("RGB")
+            tw, th = round(210 / 25.4 * 150), round(297 / 25.4 * 150)
+            ims.insert(0, cov.resize((tw, th), Image.LANCZOS))
+        ims[0].save(out / "instructions.pdf", save_all=True, append_images=ims[1:], resolution=150)
         res["pdf"] = str(out / "instructions.pdf")
     return res
 

@@ -27,7 +27,7 @@ script's checks worked out, its calls' answers for when it is run again, and eac
 booklet check: `BRICKCAD_DISK_MEMO=0`, `BRICKCAD_REPLAY=0`, `BRICKCAD_MODEL_MEMO=0` turn each off). The tests that read the LDraw Official
 Model Repository (`corpus/omr`, fetched by `scripts/fetch_omr.py`, not in the repository) skip without it.
 
-CLI: `brickcad check|render|search|info|instructions|studio|mcp|setup` (`view` is `studio`).
+CLI: `brickcad check|render|search|info|instructions|cover|studio|mcp|setup` (`view` is `studio`). Custom SVG logos on covers need `rsvg-convert` (`apt install librsvg2-bin`); PNG, JPEG and WebP logos use Pillow alone.
 
 ## Connect Codex or Claude Code
 

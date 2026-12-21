@@ -1,5 +1,5 @@
 """brickcad command line: check, render, search, info, mechanism, drive, travel, teeth, assembly, review,
-instructions, view, studio, mcp, setup."""
+instructions, cover, view, studio, mcp, setup."""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +26,13 @@ def main(argv=None):
     ins = sub.add_parser("instructions", help="building instructions (HTML + PDF)")
     ins.add_argument("model"); ins.add_argument("-o", "--out", default="instructions")
     ins.add_argument("--split", type=int, default=0, help="at most this many parts per step")
+    cv = sub.add_parser("cover", help="LEGO-style box cover (PNG) from the design properties")
+    cv.add_argument("model"); cv.add_argument("-o", "--out", default="cover.png")
+    cv.add_argument("--title", default=None); cv.add_argument("--logo", default=None)
+    cv.add_argument("--age", dest="intended_age", default=None)
+    cv.add_argument("--set-number", dest="set_number", default=None)
+    cv.add_argument("--dpi", type=int, default=300); cv.add_argument("--page", default="a4")
+    cv.add_argument("--lat", type=float, default=30); cv.add_argument("--lon", type=float, default=45)
     me = sub.add_parser("mechanism", help="what can move in a model: motions, gear meshes, loose shafts")
     me.add_argument("model"); me.add_argument("--ground", default=None)
     dr = sub.add_parser("drive", help="turn a part and follow the mechanism")
@@ -64,6 +71,12 @@ def main(argv=None):
     if a.cmd == "instructions":
         from .session import instructions
         print(json.dumps(instructions(Session.open(a.model), a.out, max_parts_per_step=a.split)))
+        return
+    if a.cmd == "cover":
+        from .cover import make_cover
+        print(json.dumps(make_cover(Session.open(a.model), a.out, title=a.title, logo=a.logo,
+                                    intended_age=a.intended_age, set_number=a.set_number,
+                                    dpi=a.dpi, page=a.page, lat=a.lat, lon=a.lon)))
         return
     if a.cmd == "mechanism":
         print(json.dumps(Session.open(a.model).mechanism(ground=a.ground), indent=1, default=str))

@@ -34,7 +34,9 @@ part. They edit there by hand too (changes(since=rev) says what they changed; st
 picked). Rough placement: add_part at a guess, snap_part. The model lives in this session until it is saved:
 save_model("name.mpd") puts it in the folder you work in (your project's, where the person looks for it) - save
 it there as the build goes, after each stage. Printed details - a shop's name, a number, a sign - are stickers:
-sticker_faces(id), then sticker(id, text=...)."""
+sticker_faces(id), then sticker(id, text=...). The manual's cover comes from the design properties
+(title, logo, intended age, set number): set_design_properties(...), then make_cover() or
+make_instructions() (the cover is its first page)."""
 mcp = _Server("brickcad", instructions=INSTRUCTIONS)
 _tool = mcp.tool
 
@@ -10026,6 +10028,48 @@ def make_instructions(out_dir: str = "", views: dict | None = None, lat: float =
     from .session import instructions
     d = out_dir or str(_out_dir() / "instructions")
     return _j(instructions(_sess(), d, lat=lat, lon=lon, views=views, check_only=bool(dry_run)))
+
+
+@mcp.tool()
+def set_design_properties(title: str | None = None, logo: str | None = None,
+                          intended_age: str | None = None, set_number: str | None = None,
+                          model: str = "") -> str:
+    """Set the design-document properties used by the cover (make_cover, make_instructions): `title`, `logo`
+    (a PNG/JPEG/WebP/SVG file, relative to the model file or the output folder), `intended_age` ("8+") and
+    `set_number` ("10300"). Kept in the model file as 0 !BRICKCAD comment lines and saved with it; one undo
+    step. Empty string clears a property; an argument left out is unchanged. With no arguments, lists the
+    properties as they stand."""
+    s = _sess()
+    kw = {}
+    for k, v in (("title", title), ("logo", logo), ("intended_age", intended_age), ("set_number", set_number)):
+        if v is not None:
+            kw[k] = v
+    if not kw:
+        return _j(dict(properties=s.properties(model or None), changed=[], rev=s.rev))
+    return _j(s.set_properties(model=model or None, **kw))
+
+
+@mcp.tool()
+def make_cover(out_path: str = "", name: str = "cover", dpi: int = 300, page: str = "a4",
+               title: str | None = None, logo: str | None = None,
+               intended_age: str | None = None, set_number: str | None = None,
+               lat: float = 30.0, lon: float = 45.0, model: str = "") -> str:
+    """Draw a LEGO-style box cover as a PNG (A4 portrait, 300 DPI by default): the model rendered on a cream
+    card in the brand's navy and yellow, with the title, a custom logo (or the brickcad wordmark), an age
+    badge and a set-number badge. The details come from the model's design properties (set_design_properties):
+    title, logo, intended_age, set_number - a value given here overrides the property, and "" hides it. The
+    cover is also written as cover.png and the first page of make_instructions' PDF. Returns the path, size,
+    dpi, the title/logo used and the design properties read."""
+    s = _sess()
+    if out_path:
+        p = Path(out_path).expanduser()
+        if not p.is_absolute():
+            p = _out_dir() / p
+    else:
+        p = _out_dir() / (name if str(name).lower().endswith(".png") else f"{name}.png")
+    from .cover import make_cover as _cover
+    return _j(_cover(s, p, model=model or None, title=title, logo=logo, intended_age=intended_age,
+                     set_number=set_number, dpi=int(dpi), page=page, lat=lat, lon=lon))
 
 
 @mcp.tool()
