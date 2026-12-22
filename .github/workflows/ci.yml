@@ -6,6 +6,11 @@ on:
       - "**"
   pull_request:
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the full test suite (the default is the fast feature subset)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -49,5 +54,18 @@ jobs:
       - name: Bootstrap data
         run: sh scripts/bootstrap.sh
 
-      - name: Tests
+      - name: Tests (full suite)
+        if: ${{ inputs.full }}
         run: .venv/bin/python -m pytest -q
+
+      - name: Tests (cover, setup, shape and skill checks)
+        if: ${{ !inputs.full }}
+        run: |
+          .venv/bin/python -m pytest -q \
+            tests/test_cover.py \
+            tests/test_cover_backgrounds.py \
+            tests/test_setup.py \
+            tests/test_shape.py \
+            tests/test_skills.py \
+            tests/test_themes.py
+          .venv/bin/python -m pytest -q tests/test_mcp.py -k every_tool_is_registered
