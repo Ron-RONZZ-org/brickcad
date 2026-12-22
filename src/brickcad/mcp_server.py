@@ -2188,9 +2188,11 @@ def _turned(rot, turn: str):
 
 @mcp.tool()
 def add_part(part: str, color: str = "16", at: list[float] | None = None, rot: list[float] | None = None,
-             step: int = 0, model: str = "", turn: str = "") -> str:
+             step: int = 0, model: str = "", turn: str = "", allow_unjoined: bool = False) -> str:
     """Place a part (or a submodel) at an explicit position (LDU, -Y is up) and 3x3 rotation (row-major,
     9 numbers). Use for the first part; afterwards prefer attach/seats.
+    A part that would rest on another part's top with no stud under it (no joint) is refused with an `error`
+    unless allow_unjoined=True (for a part meant to lie loose, e.g. a tipper's bed).
     turn: instead of writing the matrix, the quarter turns that make it - "y90", "x-90", "z180", several in
     the order they are made: "y90 x90". Each is about a world axis through the part's origin, right-handed in
     LDraw's axes: y90 takes the part's +x to -z and its +z to +x (an axle drawn along x then lies along z);
@@ -2201,8 +2203,21 @@ def add_part(part: str, color: str = "16", at: list[float] | None = None, rot: l
         rot = _turned(rot, turn)
     except ValueError as e:
         return _j(dict(error=str(e)))
+    rev0, n0, undo_len, redo0 = s.rev, s._n, len(s._undo), list(s._redo)
     rid = s.add(part, color, at=at, rot=rot, step=step or None, model=model or None)
     out = dict(id=rid, rev=s.rev, verdict=s.verdict(rid, model or None, scene=True))
+    if not allow_unjoined and not out["verdict"].get("joined") and len(s.model(model or None).refs) > 1 and \
+            not (out["verdict"].get("collisions") or out["verdict"].get("misaligned")) and \
+            not str(out["verdict"].get("not_joined_yet", "")).startswith("its holes are in line"):
+        _oth, _lowest, under = _loose_rest(s, model, rid)
+        if under is not None:
+            v_ = out["verdict"]
+            _rollback_add(s, model, rid, rev0, n0, undo_len, redo0)
+            return _j(dict(error=(f"refused: {part} would join nothing - it rests on the smooth top of {under} "
+                                  f"with no stud under it (no joint). Seat it on a stud with seats()/attach() or "
+                                  f"lay a studded part under it; for a part meant to lie loose pass "
+                                  f"allow_unjoined=True."),
+                          part=part, under=under, verdict=v_))
     try:
         # into the studs under it and joined to nothing: a part whose origin is not the middle of its base (a
         # slope's is over its high row) put down by the middle of its base sits half a stud off
@@ -2328,7 +2343,7 @@ def place_on_grid(part: str, color: str = "16", cell: list[int] | None = None, l
                   turn: float | None = None,
                   step: int = 0, model: str = "", dry_run: bool = False, on: str = "",
                   origin: list[float] | None = None, up: list[float] | None = None, face: str = "",
-                  to: list[int] | None = None) -> str:
+                  to: list[int] | None = None, allow_unjoined: bool = False) -> str:
     """Put a stud-grid part (brick, plate, slope, tile, fence, baseplate) on the world's stud grid without
     working out where its origin goes. cell=[i, k]: the cell the lowest-x, lowest-z corner of its BASE takes
     (a cell is one stud, 20 x 20 LDU: cell [0, 0] spans x 0..20 and z 0..20, its stud at x 10, z 10). level:
@@ -2371,7 +2386,11 @@ def place_on_grid(part: str, color: str = "16", cell: list[int] | None = None, l
     by fewer cells than it covers - a 4 x 1 curved slope (two cells of studs under it, a nose over two more),
     a 1 x 2 plate with a lug under one end - is then placed by the cells the WHOLE part covers (`taken_as`
     says so); it can lie on them either way round: turn= or face= picks, `other_ways` names the other.
-    With a verdict come `collisions` (placed) or `would.collide_with` (dry run): both list what it is into."""
+    With a verdict come `collisions` (placed) or `would.collide_with` (dry run): both list what it is into.
+    A part that would join nothing - resting on a smooth top, off the studs, or floating - is refused with an
+    `error` and nothing is placed (it is allowed with a note when it lies on the table beside the rest or its
+    holes are in line for a later pin). Pass allow_unjoined=True for a part meant to lie loose (a tipper's bed,
+    a load): it is placed with a note."""
     if on is None:
         # (a script's id left empty by an earlier call that failed: the part went to the world's cell [0, 0],
         # into the base plate there, without a word)
@@ -2429,7 +2448,8 @@ def place_on_grid(part: str, color: str = "16", cell: list[int] | None = None, l
                 t_pick, _ = _faced({w_[0]: (w_[2] or {}) for w_ in ways}, face)
                 pick = next((w_ for w_ in ways if w_[0] == t_pick), None)
             pick = pick or ways[0]
-            out_ = _grid(part, color, pick[1], level, pick[0], step, model, dry_run, on=on, origin=origin, up=up)
+            out_ = _grid(part, color, pick[1], level, pick[0], step, model, dry_run, on=on, origin=origin, up=up,
+                         allow_unjoined=allow_unjoined)
             if isinstance(out_, dict) and "error" not in out_:
                 out_["turn"] = pick[0]
                 out_["taken_as"] = (f"the cells the whole part covers: its base - the cells it holds on by - is "
@@ -2460,7 +2480,8 @@ def place_on_grid(part: str, color: str = "16", cell: list[int] | None = None, l
             return _j(dict(error=f"no turn of {part} takes the cells {lo_c} to {hi_c} ({hi_c[0] - lo_c[0] + 1} x "
                                  f"{hi_c[1] - lo_c[1] + 1}): its base takes, by turn, {sizes} cells along i and k" +
                                  (f"; the whole part covers {whole}" if whole != sizes else "") + hung_))
-        out_ = _grid(part, color, lo_c, level, fits, step, model, dry_run, on=on, origin=origin, up=up)
+        out_ = _grid(part, color, lo_c, level, fits, step, model, dry_run, on=on, origin=origin, up=up,
+                     allow_unjoined=allow_unjoined)
         if isinstance(out_, dict) and "error" not in out_:
             out_["turn"] = fits
             if on:
@@ -2475,7 +2496,8 @@ def place_on_grid(part: str, color: str = "16", cell: list[int] | None = None, l
                     ways=[dict(turn=t_, **({"faces": fc_} if fc_ else {})) for t_, fc_ in fit_all.items() if t_ != fits],
                     what="turned so, its base takes the same cells: turn= (with cell and to) or face= picks one")
         return _j(out_)
-    out_ = _grid(part, color, cell, level, turn or 0, step, model, dry_run, on=on, origin=origin, up=up, face=face)
+    out_ = _grid(part, color, cell, level, turn or 0, step, model, dry_run, on=on, origin=origin, up=up, face=face,
+                 allow_unjoined=allow_unjoined)
     if on and isinstance(out_, dict) and "error" not in out_:
         try:
             _on_few_studs(out_, part, color, cell, None, level, turn or 0, step, model, on, origin, up)
@@ -2595,7 +2617,7 @@ def _grid_frame(s, on, origin, model, up=None):
 
 
 def _grid(part, color, cell, level, turn, step, model, dry_run, probe=True, on="", origin=None, up=None,
-          face="") -> dict:
+          face="", allow_unjoined=False) -> dict:
     """place_on_grid's work, as a dict (probe=False: a dry run without trying the part in the model; it then
     also returns the rotation `R`)."""
     s = _sess()
@@ -3002,12 +3024,17 @@ def _grid(part, color, cell, level, turn, step, model, dry_run, probe=True, on="
         # and placed nothing)
         out["rot"] = [round(float(v), 6) + 0.0 for v in np.asarray(R, float).ravel()]
         return (out)
-    rid = s.add(part, color, at=at, rot=[float(v) for v in R.ravel()], step=step or None, model=model or None)
-    _renumbered_note(s, part, out)
+    if allow_unjoined:
+        out["allow_unjoined"] = True
     if _BATCH is not None:
+        rid = s.add(part, color, at=at, rot=[float(v) for v in R.ravel()], step=step or None, model=model or None)
+        _renumbered_note(s, part, out)
         # (inside place_many: no verdict for each part - one check for them all at the end)
         _BATCH.append(rid)
         return dict(id=rid, rev=s.rev, **out)
+    rev0, n0, undo_len, redo0 = s.rev, s._n, len(s._undo), list(s._redo)
+    rid = s.add(part, color, at=at, rot=[float(v) for v in R.ravel()], step=step or None, model=model or None)
+    _renumbered_note(s, part, out)
     v = s.verdict(rid, model or None, scene=True)
     if not v.get("joined") and len(s.model(model or None).refs) > 1:
         # (joined to nothing by the cell, half a cell from a stud where cells meet: onto that stud)
@@ -3023,6 +3050,36 @@ def _grid(part, color, cell, level, turn, step, model, dry_run, probe=True, on="
     if out.get("stands_on_one_stud") and not v.get("collisions"):
         out.pop("stands_on_one_stud")
     others = len(s.model(model or None).refs) > 1
+    if others and not v.get("joined") and not allow_unjoined and \
+            not (v.get("collisions") or v.get("misaligned")) and \
+            not str(v.get("not_joined_yet", "")).startswith("its holes are in line"):
+        # (a part that would join nothing is not put down: it would rest on a smooth top or float where no stud
+        # holds it. On the table beside the rest, or with its holes in line for a later pin, is how a build goes.)
+        _oth, lowest, under = _loose_rest(s, model, rid)
+        if not lowest:
+            extra = {}
+            try:
+                from .scene import studs_of_what_is_under
+                u_ = studs_of_what_is_under(s, rid, model)
+                if u_:
+                    extra["under_them"] = u_
+            except Exception:
+                pass
+            try:
+                from .scene import plate_under_a_hollow
+                p_ = plate_under_a_hollow(s, rid, model)
+                if p_:
+                    extra["a_plate_under"] = p_
+            except Exception:
+                pass
+            _rollback_add(s, model, rid, rev0, n0, undo_len, redo0)
+            where_ = (f"it would rest on the smooth top of {under} with no stud under it" if under else
+                      f"no stud under cell {list(cell)} at level {level}, and none of its own under anything")
+            return dict(error=(f"refused: {part} would join nothing - {where_}. Seat it on a stud with seats()/"
+                               f"attach(), or lay a studded part under it; for a part meant to lie loose, pass "
+                               f"allow_unjoined=True."),
+                        part=part, at=out.get("at"), occupies=out.get("occupies"),
+                        **({"under": under} if under else {}), **extra, verdict=v)
     if others and not v.get("joined") and str(v.get("not_joined_yet", "")).startswith("its holes are in line"):
         out["note"] = v["not_joined_yet"]           # (put there to be pinned: no stud holds it, a pin will)
     elif others and not v.get("joined"):
@@ -3141,6 +3198,49 @@ def _a_hole_on_a_stud(s, part, color, cell, level, turn, step, model, rid, on, o
     return dict(holes_over=[list(c_) for c_ in hc],
                 what="`cell` is the corner of its base, and these are the cells its holes are over here: none of them "
                      "comes on a free stud near it clear of the rest")
+
+
+def _loose_rest(s, model, rid, box_=None):
+    """(others, lowest, under) for a part `rid` that joined nothing: whether the model has other parts; whether
+    it lies at the model's bottom (on the table); the part whose top it rests flush on (None: none)."""
+    model_ = s.model(model or None)
+    others = len(model_.refs) > 1
+    if not others:
+        return others, True, None
+    try:
+        box_ = box_ or _top_boxes(s, model)
+        if rid not in box_:
+            return others, False, None
+        me_lo, me_hi = box_[rid]
+        lowest, under = True, None
+        for r_ in model_.refs:
+            if r_.id == rid or r_.id not in box_:
+                continue
+            o_lo, o_hi = box_[r_.id]
+            if o_hi[1] > me_hi[1] + 0.5:
+                lowest = False
+            if under is None and abs(me_hi[1] - o_lo[1]) <= 1.0 and \
+                    min(me_hi[0], o_hi[0]) - max(me_lo[0], o_lo[0]) >= 2.0 and \
+                    min(me_hi[2], o_hi[2]) - max(me_lo[2], o_lo[2]) >= 2.0:
+                under = r_.id
+        return others, lowest, under
+    except Exception:
+        return others, False, None
+
+
+def _rollback_add(s, model, rid, rev0, n0, undo_len, redo0):
+    """Take back the part just added by s.add() as if it never was: no revision, no undo step."""
+    try:
+        mdl = s.model(model or None)
+        mdl.refs = [r_ for r_ in mdl.refs if r_.id != rid]
+        s._n = n0
+        while len(s._undo) > max(0, int(undo_len)):
+            s._undo.pop()
+        s.rev = rev0
+        s._redo = list(redo0 or [])
+        s._doc_cache = None
+    except Exception:
+        pass
 
 
 def _top_boxes(s, model) -> dict:
@@ -10994,6 +11094,171 @@ def review(model: str = "", like: str = "") -> str:
                  "file's own (an official file's shallow collisions are how it was drawn); mend them if the "
                  "file itself is what is to be put right")
     return _j(out)
+
+
+def _ref_root() -> Path:
+    """Where reference-photo states live: BRICKCAD_REFERENCES, or `references/` in the project folder."""
+    env = os.environ.get("BRICKCAD_REFERENCES")
+    if env:
+        return Path(env).expanduser()
+    return _here() / "references"
+
+
+@mcp.tool()
+def reference_add(path: str, name: str = "", view: str = "front",
+                  rectify: list[list[float]] | None = None) -> str:
+    """Add a reference photo for rebuilding a physical LEGO model: removes the background, crops to the model,
+    optionally perspective-rectifies a flat elevation given its four corners (normalised 0..1, top-left,
+    top-right, bottom-right, bottom-left), and stores the processed images under `references/<name>/`.
+    `view` names the photo ("front", "parts", "side", ...). Returns the cleaned image/mask paths and metadata;
+    inspect the cleaned image before calibrating. Use the parts photo and the build photo as separate views."""
+    from . import reference as _r
+    nm = (name or Path(path).stem).strip() or "reference"
+    return _j(_r.add(_ref_root(), nm, path, view, rectify=rectify))
+
+
+@mcp.tool()
+def reference_calibrate(name: str, view: str = "front", points: list[list[float]] | None = None,
+                        stud_distance: float | None = None, unit: str = "stud",
+                        px_per_stud: float | None = None) -> str:
+    """Calibrate the photo scale: pixels per stud. Give two points on the active (clean/ortho) image as
+    normalised [x, y] (0..1) whose separation is `stud_distance` in `unit` (stud = 20 LDU, plate = 8, brick =
+    24), or px_per_stud directly. Returns the content box in studs and plates, for measuring the model."""
+    from . import reference as _r
+    return _j(_r.calibrate(_ref_root(), name, view, points=points, stud_distance=stud_distance, unit=unit,
+                           px_per_stud=px_per_stud))
+
+
+@mcp.tool()
+def reference_grid(name: str, view: str = "front", spacing: float = 1.0) -> str:
+    """Draw a stud/plate grid over the calibrated reference image (blue vertical lines: studs from the content's
+    left edge; orange horizontal lines: plates from its bottom edge, strong every brick) and return its path;
+    read positions from this image in cells and levels instead of guessing."""
+    from . import reference as _r
+    return _j(_r.grid(_ref_root(), name, view, spacing=spacing))
+
+
+@mcp.tool()
+def reference_crop(name: str, view: str = "front", box: list[float] | None = None, zoom: float = 2.0) -> str:
+    """Zoomed crop of the active reference image: box=[x0, y0, x1, y1] normalised 0..1; returns the crop path
+    and (when calibrated) its box in studs/plates."""
+    from . import reference as _r
+    return _j(_r.crop(_ref_root(), name, view, box=box, zoom=zoom))
+
+
+@mcp.tool()
+def reference_colours(name: str, view: str = "front", k: int = 8) -> str:
+    """Dominant colours of the model in a reference photo, each mapped to the nearest LDraw colour name with its
+    share; confirm with colours(part=...) before using a colour."""
+    from . import reference as _r
+    s = _sess()
+    return _j(_r.colours(_ref_root(), name, view, k=k, lib_colours=s.lib.colours))
+
+
+@mcp.tool()
+def reference_inventory(name: str, add: list[dict] | None = None, remove: list | None = None,
+                        clear: bool = False, show: bool = True) -> str:
+    """Maintain the target parts list (target BOM) for a reproduction. add: [{part, color, count,
+    evidence?}] (part codes verified with parts_search/part_info, colours with colours()); remove:
+    ["<part>:<colour>", ...] or dicts; clear=True empties it. Returns the inventory and how the current model's
+    parts list compares (placed, missing, extras). Only parts listed here belong in a faithful rebuild."""
+    from . import reference as _r
+    s = _sess()
+    norm = []
+    for a in (add or []):
+        if not isinstance(a, dict):
+            raise ValueError("inventory add entries are {part, color, count, evidence?} dicts")
+        stem = s._part_name(str(a.get("part", "")).strip()).removesuffix(".dat")
+        col = a.get("color", a.get("colour"))
+        if col is None or str(col).strip() == "":
+            raise ValueError(f"inventory {stem}: color is needed")
+        code = int(s.lib.colours.find(col))
+        f = s.lib.file(stem + ".dat")
+        norm.append(dict(part=stem, title=(f.title if f else ""), color=s.lib.colours.name(code),
+                         color_code=code, count=int(a.get("count", 1)), evidence=str(a.get("evidence", ""))))
+    inv = _r.inventory_update(_ref_root(), name, add=norm, remove=remove, clear=clear)
+    out = dict(name=name, inventory=inv)
+    if show:
+        out["status"] = _r.inventory_diff(inv, s.bom())
+    return _j(out)
+
+
+@mcp.tool()
+def reference_verify(name: str, view: str = "front", lat: float = 0.0, lon: float = 0.0,
+                     min_iou: float = 0.55) -> str:
+    """Render the current model in an orthographic view matching the reference photo and compare: silhouette
+    IoU (after cropping each to its content box and fitting the render to the reference box), colour
+    difference (MAE on the overlap), aspect-ratio difference, and a side-by-side + overlay image to inspect.
+    Returns the metrics and the image path; `passed` is true when the silhouette IoU is at least min_iou."""
+    from . import reproduce as _rep
+    s = _sess()
+    lv = _rep.verify(_ref_root(), name, s, view=view, render_fn=render, lat=lat, lon=lon, min_iou=min_iou)
+    out = dict(lv)
+    out["note"] = "inspect `image` and the metrics; fix missing/extra parts and proportions, then verify again"
+    return _j(out)
+
+
+@mcp.tool()
+def reproduce_start(name: str = "") -> str:
+    """Start (or reset) the guided reproduction checklist for a reference name created by reference_add:
+    inventory -> measure -> build -> verify, with status, inventory target-vs-placed diff and next steps."""
+    from . import reproduce as _rep
+    nm = (name or "").strip()
+    if not nm:
+        raise ValueError("reproduce_start needs the reference name used with reference_add")
+    return _j(_rep.start(_ref_root(), nm, s=_sess()))
+
+
+@mcp.tool()
+def reproduce_status(name: str) -> str:
+    """Progress of a reproduction: stages (done or not), reference views and calibration, target-vs-placed
+    inventory (missing / extras), model health (collisions, pieces, loose), last reference comparison, and the
+    next recommended calls."""
+    from . import reproduce as _rep
+    return _j(_rep.status(_ref_root(), name, _sess()))
+
+
+@mcp.tool()
+def reproduce_next(name: str) -> str:
+    """The next recommended steps of a reproduction, as tool calls with arguments and why (inventory, measure,
+    build the missing parts by place_on_grid/seats/attach, verify against the photo, close)."""
+    from . import reproduce as _rep
+    return _j(_rep.next_steps(_ref_root(), name, _sess()))
+
+
+@mcp.tool()
+def reproduce_verify(name: str, view: str = "front", min_iou: float = 0.55) -> str:
+    """Full verification checkpoint of a reproduction: reference comparison (render vs photo, metrics + image),
+    model check (collisions, loose parts, pieces) and build-order check (assembly_check); returns pass flags and
+    what to fix."""
+    from . import reproduce as _rep
+    s = _sess()
+    lv = _rep.verify(_ref_root(), name, s, view=view, render_fn=render, lat=0.0, lon=0.0, min_iou=min_iou)
+    try:
+        chk = s.check()
+    except Exception as e:
+        chk = {"error": f"{type(e).__name__}: {e}"[:200]}
+    try:
+        asm = s.assembly_check()
+    except Exception as e:
+        asm = {"error": f"{type(e).__name__}: {e}"[:200]}
+    ok_chk = bool(chk.get("ok"))
+    passed = bool(lv.get("passed") and ok_chk)
+    return _j(dict(passed=passed, reference=lv,
+                   check={k: chk.get(k) for k in ("ok", "parts", "joints", "n_collisions", "pieces", "loose")},
+                   assembly={k: asm.get(k) for k in ("says", "in_that_order", "can_be_put_together")},
+                   next=("call reproduce_finish" if passed else
+                         "fix what the check and comparison report, then reproduce_verify again")))
+
+
+@mcp.tool()
+def reproduce_finish(name: str, accept_deviations: str = "") -> str:
+    """Close a reproduction: requires the inventory to be fully placed (no missing, no unlisted extras), the model
+    check ok, and a passed reference comparison; otherwise returns the issues. accept_deviations="<reason>"
+    records the remaining issues as user-accepted deviations and still finishes. Writes report.md beside the
+    reference images."""
+    from . import reproduce as _rep
+    return _j(_rep.finish(_ref_root(), name, _sess(), accept_deviations=accept_deviations))
 
 
 def main():

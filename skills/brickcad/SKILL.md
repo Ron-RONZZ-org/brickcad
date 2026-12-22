@@ -133,6 +133,11 @@ the motion gets from the hand (a knob, a crank) to the part that should move. Th
    so that its side - side studs, a clip, a slope's face, glass, its tall side, its flat side - points that
    way, and says when the part has no side to face. A baseplate goes with its top
    at `level`, so what stands on it uses the same level.
+   A part that would join nothing (resting on a smooth top, off the studs, floating) is refused with an `error`
+   and nothing is placed: seat it on a stud with `seats()`/`attach()`, or lay a studded part under it; for a
+   part meant to lie loose pass `allow_unjoined=True` (on the table beside the model, or with its holes in line
+   for a later pin, it is placed with a note). `add_part` likewise refuses a part resting on another's smooth
+   top without a joint (`allow_unjoined=True` for a deliberate loose part).
    The same call builds on any part's own studs: `place_on_grid(part, color, cell=[i, k], level=0,
    on="p12")` counts cells and levels on p12's stud face whichever way it points (the side of a wall, a
    turned plate, a brick with studs on its side) - no world coordinates to work out for upright work. On an
@@ -382,7 +387,11 @@ booklet of a thousand pages under a minute), not after every change.
   2 x 2 cells). `joined_to_nothing` and `collisions` cover the whole batch - a part laid where the one under it has
   no stud hears where that one's studs are (`under_them`: a spindled fence 30055 has them at its two ends only),
   a curved slope 11477 laid with its tall end on an edge and its low end out over nothing the 1 x 1 plate under
-  its tall end that holds it (`a_plate_under`; place_on_grid says the same); `reach` names the parts that reach
+  its tall end that holds it (`a_plate_under`; place_on_grid says the same). A part that would join nothing
+  (resting on a smooth top, off the studs, floating) is **refused** - the item goes into `errors` and is not
+  placed; a part meant to lie loose (a tipper's bed, a load) takes `"allow_unjoined": true` on its item. Parts
+  on the table beside the rest and parts whose holes line up for a later pin are still allowed (with a note);
+  `reach` names the parts that reach
   past their cells (a chair's back, leaves), and of those that run into something `other_turns_here` gives the
   turns at which each goes in clear where it is (leaf plates 32607 side by side: one turned 90). `dry_run=True` places nothing and says what it would give,
   with the cells each item would take (`occupies_by_item` - kerb tiles turned the wrong way show as cells two
@@ -707,6 +716,34 @@ with the travel it has, every part you place from then on told when it stands in
 (`in_the_room_of` in its verdict), and `room()` or `review()` to go through them all again at the end.
 Every question about one state of the model after the first is answered from what is kept
 (`inspect_part` on each of a thousand parts costs seconds, not minutes).
+
+## Rebuilding a physical model from photos
+
+Use the reference tools when the request is to reproduce a real build from a photo (the parts photo and the
+build photo as separate views). State lives in `references/<name>/` in the project folder; all steps are
+optional helpers around the one-step tools (`place_on_grid`, `seats`/`attach`, `check`, `bom`, `render_model`).
+
+1. `reference_add(path, name, view="front", rectify=[[x,y],...])` - removes the background, crops to the model,
+   optionally perspective-corrects a flat elevation from its four corners (normalised 0..1 of the clean image,
+   TL, TR, BR, BL); returns the cleaned image/mask paths. Look at the cleaned image before going on.
+2. `reference_calibrate(name, view, points=[[x1,y1],[x2,y2]], stud_distance=N, unit="stud")` or
+   `px_per_stud=` - pixels per stud/plate; then `reference_grid(name, view)` draws the stud/plate grid to read
+   cells and levels. `reference_crop(name, view, box=[x0,y0,x1,y1], zoom=2)` for details;
+   `reference_colours(name, view, k=8)` maps the palette to LDraw colour names.
+3. `reference_inventory(name, add=[{part, color, count, evidence}], ...)` - the target BOM (validate part with
+   `parts_search`/`part_info`, colour with `colours()`). Only listed parts belong in a faithful rebuild; the
+   reply compares target vs placed counts (`missing`, `extras`).
+4. `reproduce_start(name)` and the guided loop: `reproduce_status(name)` (stages, inventory diff, model health,
+   last comparison, next steps), `reproduce_next(name)` (recommended tool calls), then build with the one-step
+   tools: place repeated frames first with `place_on_grid`; for a piece that bridges two or more placed parts
+   call `seats(part, onto=[a, b], to_all=True)` (e.g. a 3455 arch spanning two 40066 frames) and `attach` a
+   seat; a refused placement (`error`) is fixed, not ignored.
+5. `reference_verify(name, view, min_iou=0.55)` renders the model orthographically, crops both silhouettes to
+   their content boxes and reports `silhouette_iou`, `colour_mae`, `aspect_diff` and a side-by-side/overlay
+   image to inspect; `reproduce_verify(name)` adds the model check and assembly check; iterate until it passes.
+6. `reproduce_finish(name)` closes when the inventory is fully placed (no extras), the model check is ok and
+   the comparison passed; `accept_deviations="<reason>"` records user-accepted deviations. It writes
+   `references/<name>/report.md`.
 
 ## Parts and colours
 

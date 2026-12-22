@@ -503,6 +503,10 @@ def look(s, insts, owners, rep, solid, mass, lo, hi, ja, jb, cand, gearpos, lab,
             row.update(push_n=round(pu, 3), tilt_deg=round(t, 1))
         if mk:
             row["loose_on_purpose"] = True
+        elif g_ < 1:
+            # (a piece joined to nothing that rests on another is never "sturdy": lifted it comes off. Reported
+            # at least as "holds", unless it is marked loose_on_purpose)
+            g_ = 1
         what_ = ROLL_WHAT if rolls else SLIDE_WHAT
         row.update(_parts=parts, _grade=g_, _tilt=t, _push=pu, _what=what_, _how=what_, _on=list(under),
                    _why=(f"a push of {newtons(pu)} N at its foot, or a tilt of {t:.1f} degrees, "

@@ -30,11 +30,12 @@ def test_place_many_is_one_change_and_one_check(m):
                         ["99999", "Red", [1, 1], 1],                                   # no such part
                         {"part": "3005", "colour": "Red", "cell": [5, 5], "level": 1},  # a misspelt argument
                         ["3005", "White", [5, 5], 4]]))                                # floats over the plate
-    assert r["placed"] == 3 and len(r["ids"]) == 3 and r["top_levels"] == [4.0, 4.0, 7.0]
-    assert [e["item"] for e in r["errors"]] == [2, 3] and "colour" in r["errors"][1]["error"]
-    assert r["collisions"] == [] and r["joined_to_nothing"]["ids"] == [r["ids"][2]]
-    assert len(s.model(None).refs) == n + 3
-    m.undo()                                                                           # one undo takes all three
+    assert r["placed"] == 2 and len(r["ids"]) == 2 and r["top_levels"] == [4.0, 4.0]
+    assert [e["item"] for e in r["errors"]] == [2, 3, 4] and "colour" in r["errors"][1]["error"]
+    assert "refused" in r["errors"][2]["error"] and "allow_unjoined=True" in r["errors"][2]["error"]
+    assert r["collisions"] == [] and "joined_to_nothing" not in r
+    assert len(s.model(None).refs) == n + 2
+    m.undo()                                                                           # one undo takes both
     assert len(s.model(None).refs) == n
 
 
@@ -3840,12 +3841,11 @@ def test_a_curved_slope_out_over_an_edge_hears_of_the_plate_under_its_tall_end(m
     under the tall end is a plate up in its hollow: a 1 x 1 plate there holds it - said, and it does."""
     J(m.place_on_grid("3958", "Light_Bluish_Grey", cell=[0, 0], level=0))
     r = J(m.place_on_grid("11477", "Coral", cell=[2, 5], to=[2, 6], level=1, face="+z"))
-    assert r["a_plate_under"]["cell"] == [2, 5] and "3024" in r["a_plate_under"]["what"]
-    m.undo()
+    assert "refused" in r["error"] and r["a_plate_under"]["cell"] == [2, 5] and "3024" in r["a_plate_under"]["what"]
     r = J(m.place_many([{"part": "11477", "color": "Coral", "cell": [i, 5], "to": [i, 6], "level": 1, "face": "+z"}
                         for i in range(4)]))
-    assert [x["cell"] for x in r["joined_to_nothing"]["a_plate_under"]] == [[i, 5] for i in range(4)]
-    m.undo()
+    assert r["placed"] == 0 and r["not_placed"] == 4
+    assert [x["a_plate_under"]["cell"] for x in r["errors"]] == [[i, 5] for i in range(4)]
     J(m.place_on_grid("3024", "White", cell=[2, 5], level=1))
     r = J(m.place_on_grid("11477", "Coral", cell=[2, 5], to=[2, 6], level=1, face="+z"))
     assert list(r["verdict"]["joined"].values()) == [{"stud": 1}] and r["verdict"]["collisions"] == []
@@ -3857,9 +3857,9 @@ def test_flowers_on_a_spindled_fence_hear_where_its_studs_are(m):
     J(m.place_on_grid("3958", "Light_Bluish_Grey", cell=[0, 0], level=0))
     f = J(m.place_on_grid("30055", "White", cell=[1, 2], to=[4, 2], level=1))["id"]
     r = J(m.place_many([{"part": "24866", "color": "Coral", "cell": [i, 2], "level": 7} for i in range(1, 5)]))
-    u = r["joined_to_nothing"]["under_them"]
-    assert [x["id"] for x in u] == r["joined_to_nothing"]["ids"] and len(u) == 2
-    assert all(x["on"] == f and x["studs_over"] == [[1, 2], [4, 2]] for x in u)
+    assert r["placed"] == 2 and r["not_placed"] == 2
+    u = [x["under_them"] for x in r["errors"]]
+    assert len(u) == 2 and all(x["on"] == f and x["studs_over"] == [[1, 2], [4, 2]] for x in u)
 
 
 def test_a_child_stands_on_short_legs(m):

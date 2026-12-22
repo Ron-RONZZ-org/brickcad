@@ -111,7 +111,7 @@ about the model before it decides what to do next:
 | Was this part ever made in orange? | `colours` | in 85 sets |
 | Is it finished? | `review` | everything wrong or doubtful about the model, in one list |
 
-`brickcad mcp` starts the server, with 122 tools in all. The [capabilities](docs/reference/capabilities.md) page covers each
+`brickcad mcp` starts the server, with 134 tools in all. The [capabilities](docs/reference/capabilities.md) page covers each
 area in detail:
 
 - **Parts and joints.** The LDraw library (more than 24,000 parts), with studs, axles, pins, bars, clips, hinges and ball

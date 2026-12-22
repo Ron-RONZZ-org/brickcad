@@ -1,0 +1,244 @@
+"""Guided multi-step reproduction of a physical model from reference photos: the checklist stages, the
+target-vs-placed inventory, next-step recommendations, comparison verification and the finish gate. Built on
+the one-step tools (place_on_grid, seats/attach, check, bom, render)."""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+from . import reference
+
+STAGES = [
+    {"id": "inventory", "title": "Inventory: list every part from the photos (parts_search / part_info, colour, count)"},
+    {"id": "measure", "title": "Measure: calibrate the photo and read the stud grid (reference_calibrate, reference_grid)"},
+    {"id": "build", "title": "Build: place the parts on the grid and join them (place_on_grid, seats/attach)"},
+    {"id": "verify", "title": "Verify against the photo and close (reference_verify, reproduce_verify)"},
+]
+
+PLACE_HINT = ("Place on the grid with place_on_grid(part, color, cell=[i, k], level=L) from the calibrated "
+              "grid; when the part bridges or sits on existing parts, first call seats(part, onto=[ids], "
+              "to_all=True) and attach(seat=k); never guess a level on a smooth top (the engine refuses it).")
+
+
+def _health(s) -> dict:
+    try:
+        chk = s.check()
+    except Exception as e:
+        return {"ok": False, "error": f"{type(e).__name__}: {e}"[:200]}
+    cols = len(chk.get("collisions") or []) or int(chk.get("n_collisions") or 0)
+    loose = chk.get("loose") or []
+    pieces = chk.get("pieces")
+    return {
+        "parts": chk.get("parts"),
+        "joints": chk.get("joints"),
+        "ok": bool(chk.get("ok")),
+        "collisions": cols,
+        "pieces": pieces,
+        "loose": len(loose),
+        "hints": list(chk.get("hints") or [])[:5],
+    }
+
+
+def _stage_rows(st: dict, diff: dict, health: dict, calibrated: bool) -> list[dict]:
+    have_inv = bool(st.get("inventory"))
+    built = bool(diff.get("target_total", 0)) and diff.get("missing_total", 0) == 0 and \
+        not diff.get("extras") and health.get("ok")
+    verified = bool((st.get("last_verify") or {}).get("passed"))
+    done = [have_inv, bool(calibrated), built, verified]
+    return [dict(**row, done=bool(done[i])) for i, row in enumerate(STAGES)]
+
+
+def _recommend(st: dict, diff: dict, health: dict, calibrated: bool) -> list[dict]:
+    out = []
+    views = st.get("views") or {}
+    if not views:
+        return [{"tool": "reference_add", "args": {"path": "<photo>", "name": st.get("name", "")},
+                 "why": "add the reference photo(s) first (parts photo and build photo as separate views)"}]
+    if not st.get("inventory"):
+        out.append({"tool": "reference_colours", "args": {"view": next(iter(views))},
+                    "why": "sample the photo's colour palette to identify the parts and colours"})
+        out.append({"tool": "reference_inventory",
+                    "args": {"add": [{"part": "<code>", "color": "<colour>", "count": 1,
+                                      "evidence": "photo region"}]},
+                    "why": "write down the exact target parts/colours/counts from the photos; only listed parts "
+                           "may enter the model"})
+        return out
+    if not calibrated:
+        v = next(iter(views))
+        out.append({"tool": "reference_calibrate",
+                    "args": {"view": v, "points": [[0.1, 0.5], [0.1, 0.7]], "stud_distance": 4, "unit": "stud"},
+                    "why": "calibrate pixels-per-stud from two points of known distance, then reference_grid"})
+        out.append({"tool": "reference_grid", "args": {"view": v},
+                    "why": "draw the stud/plate grid to read positions in cells and levels"})
+    rows = diff.get("rows") or []
+    missing = [r for r in rows if r.get("missing", 0) > 0]
+    if missing:
+        for r in missing[:8]:
+            out.append({"tool": "place_on_grid / seats / attach",
+                        "args": {"part": r.get("part"), "color": r.get("color"), "missing": r.get("missing")},
+                        "why": f"place {r.get('missing')} more {r.get('part')} ({r.get('color')}): " + PLACE_HINT})
+    extras = diff.get("extras") or []
+    if extras:
+        out.append({"tool": "undo / remove / recolour",
+                    "args": {"extras": extras[:8]},
+                    "why": "parts placed but not in the inventory: remove them or add them to the inventory "
+                           "with photo evidence if they are real"})
+    if not missing and not extras and not health.get("ok"):
+        out.append({"tool": "check / review / seats",
+                    "args": {}, "why": "fix the model health before verifying: "
+                                       f"ok={health.get('ok')} collisions={health.get('collisions')} "
+                                       f"pieces={health.get('pieces')} loose={health.get('loose')}",
+                    "hints": health.get("hints") or []})
+    lv = st.get("last_verify") or {}
+    if not missing and not extras and health.get("ok"):
+        if not lv:
+            v = next(iter(views))
+            out.append({"tool": "reference_verify", "args": {"view": v},
+                        "why": "compare a front render against the photo (silhouette IoU, colour difference, "
+                               "side-by-side image) and inspect the image"})
+        elif not lv.get("passed"):
+            out.append({"tool": "reference_verify",
+                        "args": {"view": lv.get("view", next(iter(views)))},
+                        "why": f"last comparison did not pass: iou={lv.get('silhouette_iou')} "
+                               f"(min {lv.get('min_iou')}), aspect_diff={lv.get('aspect_diff')}; inspect "
+                               f"{lv.get('image')} and fix the silhouette/parts"})
+        else:
+            out.append({"tool": "reproduce_finish", "args": {},
+                        "why": "inventory complete, model healthy, reference comparison passed: close the "
+                               "reproduction and write its report"})
+    return out
+
+
+def start(root: Path, name: str, stages=None, s=None) -> dict:
+    st = reference.load_state(root, name)
+    if not st.get("stages") or stages:
+        st["stages"] = [dict(s_) for s_ in (stages or STAGES)]
+    if not st.get("created"):
+        st["created"] = time.time()
+    reference.save_state(root, name, st)
+    return status(root, name, s)
+
+
+def status(root: Path, name: str, s=None) -> dict:
+    st = reference.load_state(root, name)
+    views = st.get("views") or {}
+    calibrated = any(bool(v.get("calibration")) for v in views.values())
+    if s is None:
+        diff = {"rows": [], "extras": [], "target_total": sum(int(e.get("count", 0)) for e in st.get("inventory") or []),
+                "placed_total": 0, "missing_total": sum(int(e.get("count", 0)) for e in st.get("inventory") or []),
+                "matched_total": 0}
+        health = {"ok": None, "note": "no model session"}
+    else:
+        diff = reference.inventory_diff(st.get("inventory") or [], s.bom())
+        health = _health(s)
+    d = reference.ref_dir(root, name)
+    views_out = {}
+    for v, m in views.items():
+        img_key = "ortho" if m.get("active") == "ortho" and m.get("ortho") else "clean"
+        fn = m.get(img_key) or ""
+        views_out[v] = {
+            "image": str((d / fn).resolve()) if fn else "",
+            "width": m.get("width"), "height": m.get("height"),
+            "rectified": bool(m.get("rectified")),
+            "calibrated": bool(m.get("calibration")),
+            "calibration": m.get("calibration"),
+            "grid": str((d / m["grid"]).resolve()) if m.get("grid") else None,
+        }
+    return {
+        "name": st.get("name") or reference.slug(name),
+        "reference_dir": str(d.resolve()),
+        "views": views_out,
+        "calibrated": calibrated,
+        "inventory": diff,
+        "model": health,
+        "stages": _stage_rows(st, diff, health, calibrated),
+        "last_verify": st.get("last_verify"),
+        "waivers": st.get("waivers") or [],
+        "next": _recommend(st, diff, health, calibrated),
+    }
+
+
+def next_steps(root: Path, name: str, s) -> dict:
+    st_ = status(root, name, s)
+    return dict(name=st_["name"], next=st_["next"], stages=st_["stages"],
+                missing_total=st_["inventory"].get("missing_total"),
+                extras=len(st_["inventory"].get("extras") or []),
+                model=st_["model"])
+
+
+def verify(root: Path, name: str, s, view: str = "front", render_fn=None, lat: float = 0.0, lon: float = 0.0,
+           min_iou: float = 0.55) -> dict:
+    st = reference.load_state(root, name)
+    img_p, mask_p, meta = reference.active_files(root, name, view)
+    if render_fn is None:
+        raise ValueError("verify needs render_fn (session render)")
+    d = reference.ref_dir(root, name)
+    rp = d / f"{reference.slug(view)}_render.png"
+    w = int(max(400, min(1000, int(meta.get("width") or 600))))
+    h = int(max(400, min(1000, int(meta.get("height") or 600))))
+    render_fn(s, str(rp), lat=float(lat), lon=float(lon), size=(w, h), perspective=False, others="normal")
+    out_png = d / f"{reference.slug(view)}_compare.png"
+    cmp = reference.compare(img_p, mask_p, rp, out_png, min_iou=min_iou)
+    lv = dict(view=view, at=time.time(), model_render=str(rp.resolve()),
+              reference_image=str(img_p.resolve()), **cmp)
+    st["last_verify"] = lv
+    reference.save_state(root, name, st)
+    return lv
+
+
+def finish(root: Path, name: str, s, accept_deviations: str = "") -> dict:
+    st = reference.load_state(root, name)
+    diff = reference.inventory_diff(st.get("inventory") or [], s.bom())
+    health = _health(s)
+    lv = st.get("last_verify") or {}
+    issues = []
+    if not st.get("inventory"):
+        issues.append("no target inventory recorded: call reference_inventory first")
+    if diff.get("missing_total", 0) > 0:
+        miss = [f"{r['part']} {r['color']} x{r['missing']}" for r in diff.get("rows", []) if r.get("missing")]
+        issues.append("missing from the model: " + ", ".join(miss[:8]))
+    if diff.get("extras"):
+        ext = [f"{r['part']} x{r['placed']}" for r in diff.get("extras", [])[:8]]
+        issues.append("placed but not in the inventory: " + ", ".join(ext))
+    if not health.get("ok"):
+        issues.append(f"model health not ok: collisions={health.get('collisions')} "
+                      f"pieces={health.get('pieces')} loose={health.get('loose')}")
+    if not lv:
+        issues.append("no reference comparison yet: call reference_verify / reproduce_verify")
+    elif not lv.get("passed"):
+        issues.append(f"reference comparison did not pass: silhouette_iou={lv.get('silhouette_iou')} "
+                      f"(min {lv.get('min_iou')})")
+    if issues and not str(accept_deviations or "").strip():
+        return dict(ok=False, issues=issues, inventory=diff, model=health, last_verify=lv or None,
+                    note="fix the issues above, or call reproduce_finish(accept_deviations='<reason>') to "
+                         "record them as accepted deviations")
+    if issues:
+        st.setdefault("waivers", []).append(dict(at=time.time(), reason=str(accept_deviations), issues=issues))
+    st["finished"] = True
+    st["finished_at"] = time.time()
+    reference.save_state(root, name, st)
+    d = reference.ref_dir(root, name)
+    rep = d / "report.md"
+    lines = [f"# Reproduction report: {st.get('name') or name}", "", f"Reference: {d}", ""]
+    lines += ["## Inventory", "", "| part | colour | target | placed | missing | evidence |", "|---|---|---|---|---|---|"]
+    for r in diff.get("rows", []):
+        lines.append(f"| {r.get('part')} | {r.get('color')} | {r.get('target')} | {r.get('placed')} | "
+                     f"{r.get('missing')} | {str(r.get('evidence') or '').replace('|', '/')} |")
+    if diff.get("extras"):
+        lines += ["", "Extras (placed but not in the inventory): " +
+                  ", ".join(f"{e['part']} x{e['placed']}" for e in diff["extras"])]
+    lines += ["", "## Model", "", f"- parts: {health.get('parts')}, joints: {health.get('joints')}, ok: {health.get('ok')}",
+              f"- collisions: {health.get('collisions')}, pieces: {health.get('pieces')}, loose: {health.get('loose')}"]
+    if lv:
+        lines += ["", "## Reference comparison", "",
+                  f"- view: {lv.get('view')}, silhouette IoU: {lv.get('silhouette_iou')} (min {lv.get('min_iou')}), "
+                  f"colour MAE: {lv.get('colour_mae')}, aspect diff: {lv.get('aspect_diff')}",
+                  f"- image: {lv.get('image')}"]
+    if st.get("waivers"):
+        lines += ["", "## Accepted deviations", ""] + [f"- {w.get('reason')}: {'; '.join(w.get('issues') or [])}"
+                                                       for w in st["waivers"]]
+    rep.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return dict(ok=True, report=str(rep.resolve()), inventory=diff, model=health, last_verify=lv or None,
+                waivers=st.get("waivers") or [],
+                note="reproduction complete; the report is written next to the reference")

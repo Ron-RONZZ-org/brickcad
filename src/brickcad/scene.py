@@ -742,9 +742,10 @@ def place_many(M, s, items: list, model=None, step: int = 0, dry_run: bool = Fal
         return dict(error="items: a list of place_on_grid calls - each {\"part\", \"color\", \"cell\", \"level\", ...} "
                           "or [part, color, [i, k], level] (and a turn after it)")
     names = ("part", "color", "cell", "level", "turn")
-    keys = {"part", "color", "cell", "level", "turn", "face", "to", "on", "origin", "up"}
+    keys = {"part", "color", "cell", "level", "turn", "face", "to", "on", "origin", "up", "allow_unjoined"}
     ids, errors, tops, item_of, reach, ats = [], [], [], {}, [], []
-    left_out, one_stud, occ = [], {}, []
+    left_out, one_stud, occ, onto_ = [], {}, [], []
+    allowed_ids = set()
     rev0 = s.rev
     with s.one_step():
         M._BATCH = []
@@ -774,6 +775,8 @@ def place_many(M, s, items: list, model=None, step: int = 0, dry_run: bool = Fal
                     continue
                 ids.append(r["id"])
                 item_of[r["id"]] = k
+                if args.get("allow_unjoined"):
+                    allowed_ids.add(r["id"])
                 tops.append(r.get("top_level"))
                 ats.append(r.get("at"))
                 if r.get("occupies"):
@@ -822,21 +825,76 @@ def place_many(M, s, items: list, model=None, step: int = 0, dry_run: bool = Fal
             tops = [t_ for i_, t_ in zip(ids, tops) if i_ not in gone]
             reach = [r_ for r_ in reach if r_["id"] not in gone]
             ids = keep_
+        if ids and not dry_run:
+            # (each part joined to nothing by its cell, half a cell from a free stud where cells meet - a jumper's,
+            # a lamp post's top: onto that stud - place_on_grid does it one by one; inside place_many no part got a word)
+            box_ = None
+            try:
+                for i_ in _joined_to_nothing(s, ids, model):
+                    box_ = box_ or M._top_boxes(s, model)
+                    got_ = M._onto_stud_between(s, model, i_, box_)
+                    if got_:
+                        onto_.append(dict(id=i_, item=item_of.get(i_), **got_))
+                        box_ = None
+            except Exception:
+                pass
+            # parts that still join nothing are refused (taken back in this same change) unless on the table or allowed
+            try:
+                loose_ = _joined_to_nothing(s, ids, model)
+            except Exception:
+                loose_ = []
+            if loose_:
+                refused, box_ = [], None
+                for i_ in loose_:
+                    if i_ in allowed_ids:
+                        continue
+                    box_ = box_ or M._top_boxes(s, model)
+                    _oth, lowest, under = M._loose_rest(s, model, i_, box_)
+                    if lowest:
+                        continue
+                    try:
+                        v_ = s.verdict(i_, model or None)
+                    except Exception:
+                        v_ = {}
+                    if v_.get("collisions") or v_.get("misaligned") or \
+                            str(v_.get("not_joined_yet", "")).startswith("its holes are in line"):
+                        continue
+                    refused.append((i_, under))
+                if refused:
+                    for i_, under in refused:
+                        item_ = item_of.get(i_)
+                        it_ = items[item_] if item_ is not None and 0 <= item_ < len(items) else {}
+                        part_ = str(it_[0] if isinstance(it_, (list, tuple)) and it_ else
+                                    (it_.get("part") if isinstance(it_, dict) else "?"))
+                        extra = {}
+                        try:
+                            u_ = studs_of_what_is_under(s, i_, model)
+                            if u_:
+                                extra["under_them"] = u_
+                        except Exception:
+                            pass
+                        try:
+                            p_ = plate_under_a_hollow(s, i_, model)
+                            if p_:
+                                extra["a_plate_under"] = p_
+                        except Exception:
+                            pass
+                        where_ = (f"it would rest on the smooth top of {under} with no stud under it" if under else
+                                  "no stud under it and none of its own under anything")
+                        errors.append(dict(item=item_, error=(
+                            f"refused: {part_} would join nothing - {where_}. Seat it on a stud with seats()/attach(), "
+                            f"or lay a studded part under it; for a part meant to lie loose, pass allow_unjoined=True."),
+                            **({"under": under} if under else {}), **extra))
+                        try:
+                            s.remove(i_, model or None)
+                        except Exception:
+                            pass
+                    gone_ = {i_ for i_, _ in refused}
+                    tops = [t_ for i_, t_ in zip(ids, tops) if i_ not in gone_]
+                    reach = [r_ for r_ in reach if r_["id"] not in gone_]
+                    ids = [i_ for i_ in ids if i_ not in gone_]
     out = dict(placed=len(ids))
     if ids and not dry_run:
-        # (each part joined to nothing by its cell, half a cell from a free stud where cells meet - a jumper's, a
-        # lamp post's top: onto that stud - place_on_grid does it one by one; inside place_many no part got a word)
-        onto_ = []
-        try:
-            box_ = None
-            for i_ in _joined_to_nothing(s, ids, model):
-                box_ = box_ or M._top_boxes(s, model)
-                got_ = M._onto_stud_between(s, model, i_, box_)
-                if got_:
-                    onto_.append(dict(id=i_, item=item_of.get(i_), **got_))
-                    box_ = None
-        except Exception:
-            pass
         if onto_:
             out["onto_studs_between_cells"] = dict(
                 parts=onto_[:30], what="joined to nothing by their cells: each moved by `by` onto the stud that stands "
