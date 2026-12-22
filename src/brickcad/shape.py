@@ -1610,7 +1610,7 @@ def _adapters(s) -> list:
             made = {}
         out.append(dict(part=name.removesuffix(".dat"), title=t, sigs=sigs, used=int(sum(made.values())) if made else 0,
                         males=sum(1 for c in cs if c.male)))
-    out.sort(key=lambda x: -x["used"])
+    out.sort(key=lambda x: (-x["used"], x["part"]))          # (ties broken by part number: scandir order is not stable)
     _ADAPT[key] = out
     return out
 
