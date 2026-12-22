@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages (EGL software renderer, fonts, rsvg, poppler)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libgl1-mesa-dri \
+            librsvg2-bin poppler-utils \
+            fonts-dejavu-core fonts-noto-cjk
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install brickcad (with dev extras)
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e '.[dev]'
+
+      - name: Cache brickcad data (LDraw, shadow library, Rebrickable tables)
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: brickcad-data-${{ hashFiles('scripts/bootstrap.sh') }}
+
+      - name: Bootstrap data
+        run: sh scripts/bootstrap.sh
+
+      - name: Tests
+        run: .venv/bin/python -m pytest -q
