@@ -30,12 +30,11 @@ def test_place_many_is_one_change_and_one_check(m):
                         ["99999", "Red", [1, 1], 1],                                   # no such part
                         {"part": "3005", "colour": "Red", "cell": [5, 5], "level": 1},  # a misspelt argument
                         ["3005", "White", [5, 5], 4]]))                                # floats over the plate
-    assert r["placed"] == 2 and len(r["ids"]) == 2 and r["top_levels"] == [4.0, 4.0]
-    assert [e["item"] for e in r["errors"]] == [2, 3, 4] and "colour" in r["errors"][1]["error"]
-    assert "refused" in r["errors"][2]["error"] and "allow_unjoined=True" in r["errors"][2]["error"]
-    assert r["collisions"] == [] and "joined_to_nothing" not in r
-    assert len(s.model(None).refs) == n + 2
-    m.undo()                                                                           # one undo takes both
+    assert r["placed"] == 3 and len(r["ids"]) == 3 and r["top_levels"] == [4.0, 4.0, 7.0]
+    assert [e["item"] for e in r["errors"]] == [2, 3] and "colour" in r["errors"][1]["error"]
+    assert r["collisions"] == [] and r["joined_to_nothing"]["ids"] == [r["ids"][2]]
+    assert len(s.model(None).refs) == n + 3
+    m.undo()                                                                           # one undo takes all three
     assert len(s.model(None).refs) == n
 
 

@@ -1,7 +1,8 @@
-"""Placement guard (option A): a part that would join nothing - on a smooth top (a tile, a frame's top) or
-floating - is refused by place_on_grid, place_many and add_part instead of being put down with a note; on the
-table or waiting for a pin is still allowed, and allow_unjoined=True opts in for a part meant to lie loose.
-Sturdiness does not grade such a resting piece "sturdy"."""
+"""Placement guard (option A): a part that would rest on another part's smooth top with no stud under it (a
+tile, a frame's top, a fence top) is refused by place_on_grid and place_many (and add_part) instead of being
+put down with a note; on the table or waiting for a pin is still allowed, allow_unjoined=True opts in for a part
+meant to lie loose, and floating/off-stud parts keep their warning (check() reports them loose). Sturdiness
+does not grade such a resting piece "sturdy"."""
 import json
 
 import pytest

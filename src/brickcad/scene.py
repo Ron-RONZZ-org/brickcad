@@ -850,8 +850,9 @@ def place_many(M, s, items: list, model=None, step: int = 0, dry_run: bool = Fal
                         continue
                     box_ = box_ or M._top_boxes(s, model)
                     _oth, lowest, under = M._loose_rest(s, model, i_, box_)
-                    if lowest:
-                        continue
+                    if under is None or lowest:
+                        continue        # (only a part resting on another part's smooth top is refused; floating
+                                        # parts keep their old note/warning and check() reports them loose)
                     try:
                         v_ = s.verdict(i_, model or None)
                     except Exception:

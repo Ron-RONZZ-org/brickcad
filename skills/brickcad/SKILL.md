@@ -133,11 +133,12 @@ the motion gets from the hand (a knob, a crank) to the part that should move. Th
    so that its side - side studs, a clip, a slope's face, glass, its tall side, its flat side - points that
    way, and says when the part has no side to face. A baseplate goes with its top
    at `level`, so what stands on it uses the same level.
-   A part that would join nothing (resting on a smooth top, off the studs, floating) is refused with an `error`
-   and nothing is placed: seat it on a stud with `seats()`/`attach()`, or lay a studded part under it; for a
-   part meant to lie loose pass `allow_unjoined=True` (on the table beside the model, or with its holes in line
-   for a later pin, it is placed with a note). `add_part` likewise refuses a part resting on another's smooth
-   top without a joint (`allow_unjoined=True` for a deliberate loose part).
+   A part that would rest on another part's smooth top with no stud under it (a joint is made nowhere) is
+   refused with an `error` and nothing is placed: seat it on a stud with `seats()`/`attach()`, or lay a studded
+   part under it; for a part meant to lie loose pass `allow_unjoined=True` (on the table beside the model, with
+   its holes in line for a later pin, or floating/off the studs, it is placed with a note or warning, and
+   `check()` reports it loose). `add_part` likewise refuses a part resting on another's smooth top without a
+   joint (`allow_unjoined=True` for a deliberate loose part).
    The same call builds on any part's own studs: `place_on_grid(part, color, cell=[i, k], level=0,
    on="p12")` counts cells and levels on p12's stud face whichever way it points (the side of a wall, a
    turned plate, a brick with studs on its side) - no world coordinates to work out for upright work. On an
@@ -387,10 +388,11 @@ booklet of a thousand pages under a minute), not after every change.
   2 x 2 cells). `joined_to_nothing` and `collisions` cover the whole batch - a part laid where the one under it has
   no stud hears where that one's studs are (`under_them`: a spindled fence 30055 has them at its two ends only),
   a curved slope 11477 laid with its tall end on an edge and its low end out over nothing the 1 x 1 plate under
-  its tall end that holds it (`a_plate_under`; place_on_grid says the same). A part that would join nothing
-  (resting on a smooth top, off the studs, floating) is **refused** - the item goes into `errors` and is not
-  placed; a part meant to lie loose (a tipper's bed, a load) takes `"allow_unjoined": true` on its item. Parts
-  on the table beside the rest and parts whose holes line up for a later pin are still allowed (with a note);
+  its tall end that holds it (`a_plate_under`; place_on_grid says the same). A part resting on another part's
+  smooth top with no stud under it is **refused** - the item goes into `errors` and is not placed; a part meant
+  to lie loose (a tipper's bed, a load) takes `"allow_unjoined": true` on its item. A part floating in the air
+  or off the studs keeps its note/warning (and `check()` reports it loose); parts on the table beside the rest
+  and parts whose holes line up for a later pin are allowed too (with a note);
   `reach` names the parts that reach
   past their cells (a chair's back, leaves), and of those that run into something `other_turns_here` gives the
   turns at which each goes in clear where it is (leaf plates 32607 side by side: one turned 90). `dry_run=True` places nothing and says what it would give,

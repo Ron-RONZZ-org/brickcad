@@ -1116,8 +1116,7 @@ def test_a_part_joining_nothing_is_told_the_cell_that_puts_its_hole_on_a_stud(mm
     pot = J(m.place_on_grid("3941", "Reddish_Brown", cell=[2, 2], level=1))["id"]
     r = J(m.place_on_grid("2417", "Green", cell=[2, 2], level=4))
     fit = r["a_hole_on_a_stud"]
-    assert "joins nothing" in r["warning"] and fit["joins"] == {pot: {"stud": 1}} and "undo()" in fit["what"]
-    m.undo()
+    assert "refused" in r["error"] and "join nothing" in r["error"] and fit["joins"] == {pot: {"stud": 1}}
     r = J(m.place_on_grid("2417", "Green", cell=fit["cell"], level=4))
     assert r["verdict"]["joined"] == {pot: {"stud": 1}} and r["verdict"]["collisions"] == []
     assert r["at"][0] == 70.0 and r["at"][2] == 70.0                    # (its middle over the pot's stud)

@@ -3056,30 +3056,18 @@ def _grid(part, color, cell, level, turn, step, model, dry_run, probe=True, on="
         # (a part that would join nothing is not put down: it would rest on a smooth top or float where no stud
         # holds it. On the table beside the rest, or with its holes in line for a later pin, is how a build goes.)
         _oth, lowest, under = _loose_rest(s, model, rid)
-        if not lowest:
-            extra = {}
-            try:
-                from .scene import studs_of_what_is_under
-                u_ = studs_of_what_is_under(s, rid, model)
-                if u_:
-                    extra["under_them"] = u_
-            except Exception:
-                pass
-            try:
-                from .scene import plate_under_a_hollow
-                p_ = plate_under_a_hollow(s, rid, model)
-                if p_:
-                    extra["a_plate_under"] = p_
-            except Exception:
-                pass
+        if under is not None and not lowest:
+            # (a part resting on the smooth top of another with no stud under it - the impossible construction;
+            # a part floating in the air or off the studs is still placed with its note/warning, as before, and
+            # check() reports it loose)
+            extra = _refusal_hints(s, model, rid, part, color, cell, level, turn, step, on, origin, up)
             _rollback_add(s, model, rid, rev0, n0, undo_len, redo0)
-            where_ = (f"it would rest on the smooth top of {under} with no stud under it" if under else
-                      f"no stud under cell {list(cell)} at level {level}, and none of its own under anything")
+            where_ = f"it would rest on the smooth top of {under} with no stud under it"
             return dict(error=(f"refused: {part} would join nothing - {where_}. Seat it on a stud with seats()/"
                                f"attach(), or lay a studded part under it; for a part meant to lie loose, pass "
                                f"allow_unjoined=True."),
                         part=part, at=out.get("at"), occupies=out.get("occupies"),
-                        **({"under": under} if under else {}), **extra, verdict=v)
+                        under=under, **extra, verdict=v)
     if others and not v.get("joined") and str(v.get("not_joined_yet", "")).startswith("its holes are in line"):
         out["note"] = v["not_joined_yet"]           # (put there to be pinned: no stud holds it, a pin will)
     elif others and not v.get("joined"):
@@ -3200,6 +3188,46 @@ def _a_hole_on_a_stud(s, part, color, cell, level, turn, step, model, rid, on, o
                      "comes on a free stud near it clear of the rest")
 
 
+def _refusal_hints(s, model, rid, part, color, cell, level, turn, step, on, origin, up, box_=None) -> dict:
+    """Actionable hints for a refused unjoined placement: the part it rests on and the studs its holes miss
+    (`under_them`), a plate that would fill a hollow (`a_plate_under`), a stud where cells meet, or the cell
+    that puts one of its holes on a free stud."""
+    extra = {}
+    try:
+        from .scene import studs_of_what_is_under
+        u_ = studs_of_what_is_under(s, rid, model)
+        if u_:
+            extra["under_them"] = u_
+    except Exception:
+        pass
+    try:
+        from .scene import plate_under_a_hollow
+        p_ = plate_under_a_hollow(s, rid, model)
+        if p_:
+            extra["a_plate_under"] = p_
+    except Exception:
+        pass
+    try:
+        box_ = box_ or _top_boxes(s, model)
+        near_ = _stud_between_cells(s, model, rid, box_)
+        if near_:
+            extra["stud_between_cells"] = dict(
+                of=near_[0], part=near_[1], at=near_[2], ldu_off=near_[3],
+                what=(f"a stud of {near_[0]} ({near_[1]}) stands {near_[3]:g} LDU off, where cells meet (a middle "
+                      f"stud, a jumper's) - no cell is on it: attach({part!r}, {color!r}, onto=[{near_[0]!r}]) "
+                      f"seats it there"))
+    except Exception:
+        pass
+    if "stud_between_cells" not in extra:
+        try:
+            fit_ = _a_hole_on_a_stud(s, part, color, cell, level, turn, step, model, rid, on, origin, up)
+            if fit_:
+                extra["a_hole_on_a_stud"] = fit_
+        except Exception:
+            pass
+    return extra
+
+
 def _loose_rest(s, model, rid, box_=None):
     """(others, lowest, under) for a part `rid` that joined nothing: whether the model has other parts; whether
     it lies at the model's bottom (on the table); the part whose top it rests flush on (None: none)."""
@@ -3219,7 +3247,10 @@ def _loose_rest(s, model, rid, box_=None):
             o_lo, o_hi = box_[r_.id]
             if o_hi[1] > me_hi[1] + 0.5:
                 lowest = False
-            if under is None and abs(me_hi[1] - o_lo[1]) <= 1.0 and \
+            # (resting on another part's top face: its bottom at the other's topmost extent, or up to the 4 LDU
+            # a top stud rises above the face - a part floating above its studs has its bottom higher than that
+            # and is not "resting")
+            if under is None and -1.0 <= me_hi[1] - o_lo[1] <= 4.5 and \
                     min(me_hi[0], o_hi[0]) - max(me_lo[0], o_lo[0]) >= 2.0 and \
                     min(me_hi[2], o_hi[2]) - max(me_lo[2], o_lo[2]) >= 2.0:
                 under = r_.id
