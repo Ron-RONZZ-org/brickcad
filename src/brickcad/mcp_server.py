@@ -69,6 +69,16 @@ def _safe(fn):
             _note_not_placed(out, fn.__name__)
         if isinstance(out, str) and '"moved_from":' in out[:600] and not k.get("dry_run"):
             _note_moved(out, fn.__name__)
+        if isinstance(out, str) and out.lstrip().startswith('{"error"') and '"refused:' in out[:240]:
+            try:
+                d_ = json.loads(out)
+            except ValueError:
+                d_ = {}
+            if isinstance(d_, dict) and str(d_.get("error", "")).startswith("refused:"):
+                from . import reproduce as _rep
+                _rep.note_refusal(fn.__name__, {kk: d_[kk] for kk in
+                                                ("error", "under_them", "a_plate_under", "stud_between_cells",
+                                                 "a_hole_on_a_stud") if kk in d_})
         return out
 
     def inner(*a, **k):
@@ -11137,27 +11147,64 @@ def _ref_root() -> Path:
 
 @mcp.tool()
 def reference_add(path: str, name: str = "", view: str = "front",
-                  rectify: list[list[float]] | None = None) -> str:
+                  rectify: list[list[float]] | None = None, keep_calibration: bool = True) -> str:
     """Add a reference photo for rebuilding a physical LEGO model: removes the background, crops to the model,
     optionally perspective-rectifies a flat elevation given its four corners (normalised 0..1, top-left,
     top-right, bottom-right, bottom-left), and stores the processed images under `references/<name>/`.
     `view` names the photo ("front", "parts", "side", ...). Returns the cleaned image/mask paths and metadata;
-    inspect the cleaned image before calibrating. Use the parts photo and the build photo as separate views."""
+    inspect the cleaned image before calibrating. Use the parts photo and the build photo as separate views.
+    A bright neutral backdrop (white paper) is used to white-balance the comparison's colours and to drop the
+    model's floor shadow from the mask (`background_rgb`, `shadow_fraction`, `illuminant_gain` in the reply).
+    Re-adding the same view with `keep_calibration` (default) keeps its calibration and grid when the prepared
+    image is the same size (`calibration_kept`); if the size changed the reply says `calibration_dropped`."""
     from . import reference as _r
     nm = (name or Path(path).stem).strip() or "reference"
-    return _j(_r.add(_ref_root(), nm, path, view, rectify=rectify))
+    return _j(_r.add(_ref_root(), nm, path, view, rectify=rectify, keep_calibration=keep_calibration))
 
 
 @mcp.tool()
 def reference_calibrate(name: str, view: str = "front", points: list[list[float]] | None = None,
                         stud_distance: float | None = None, unit: str = "stud",
-                        px_per_stud: float | None = None) -> str:
+                        px_per_stud: float | None = None,
+                        points_vertical: list[list[float]] | None = None,
+                        stud_distance_vertical: float | None = None, unit_vertical: str = "stud",
+                        px_per_stud_y: float | None = None,
+                        part: str = "", span: str = "width") -> str:
     """Calibrate the photo scale: pixels per stud. Give two points on the active (clean/ortho) image as
     normalised [x, y] (0..1) whose separation is `stud_distance` in `unit` (stud = 20 LDU, plate = 8, brick =
-    24), or px_per_stud directly. Returns the content box in studs and plates, for measuring the model."""
+    24), or px_per_stud directly. A phone photo of a flat wall is often 3-8% off square: give a vertical pair
+    too (`points_vertical`/`stud_distance_vertical` or `px_per_stud_y`) so the studs across and the plates up
+    are read with their own scales (`anisotropy` says how far apart they are; the grid and crop use both).
+    Or pass `part` (a part code such as "40066") with `points` at the two ends of its `span` ("width", "depth"
+    or "height"): the distance comes from the part's real size in LDU, no stud counting. Returns the content
+    box in studs and plates, for measuring the model."""
     from . import reference as _r
+    if part:
+        s = _sess()
+        nm_ = s._part_name(part)
+        fl_ = s.doc().scope.flat(nm_)
+        if fl_ is None:
+            raise KeyError(f"no part {part!r} in the catalogue")
+        lo_, hi_ = fl_.bbox()
+        size_ = [float(hi_[i] - lo_[i]) for i in range(3)]
+        sp_ = str(span or "width").strip().lower()
+        if sp_ in ("height", "vertical", "tall"):
+            ldu_ = size_[1]
+            if points_vertical is None and stud_distance_vertical is None:
+                points_vertical, unit_vertical = points, "stud"
+            stud_distance_vertical = round(ldu_ / 20.0, 4)
+        elif sp_ in ("depth", "deep"):
+            ldu_ = size_[2]
+            stud_distance, unit = round(ldu_ / 20.0, 4), "stud"
+        else:
+            ldu_ = max(size_[0], size_[2])
+            stud_distance, unit = round(ldu_ / 20.0, 4), "stud"
+        if ldu_ <= 0:
+            raise ValueError(f"{part}: its {sp_} is {ldu_:g} LDU - nothing to calibrate on")
     return _j(_r.calibrate(_ref_root(), name, view, points=points, stud_distance=stud_distance, unit=unit,
-                           px_per_stud=px_per_stud))
+                           px_per_stud=px_per_stud, points_vertical=points_vertical,
+                           stud_distance_vertical=stud_distance_vertical, unit_vertical=unit_vertical,
+                           px_per_stud_y=px_per_stud_y))
 
 
 @mcp.tool()
@@ -11287,9 +11334,18 @@ def reproduce_finish(name: str, accept_deviations: str = "") -> str:
     """Close a reproduction: requires the inventory to be fully placed (no missing, no unlisted extras), the model
     check ok, and a passed reference comparison; otherwise returns the issues. accept_deviations="<reason>"
     records the remaining issues as user-accepted deviations and still finishes. Writes report.md beside the
-    reference images."""
+    reference images. A later verification that fails reopens the reproduction (finished=false)."""
     from . import reproduce as _rep
     return _j(_rep.finish(_ref_root(), name, _sess(), accept_deviations=accept_deviations))
+
+
+@mcp.tool()
+def reproduce_report(name: str) -> str:
+    """(Re)write references/<name>/report.md from the current state (inventory vs placed, model health, last
+    comparison, accepted deviations) without closing or reopening the reproduction (its finished state is
+    unchanged). Returns the path and the issues a finish would still report."""
+    from . import reproduce as _rep
+    return _j(_rep.report(_ref_root(), name, _sess()))
 
 
 def main():

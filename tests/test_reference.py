@@ -131,3 +131,82 @@ def test_reproduce_stages_next_and_finish_gate(m, tmp_path):
     assert not fin3["ok"] and any("missing" in x for x in fin3["issues"])
     fin4 = J(m.reproduce_finish("toy", accept_deviations="one brick short in the test"))
     assert fin4["ok"] and fin4["waivers"]
+
+
+def test_reference_warm_cast_and_floor_shadow(m, tmp_path):
+    # warm paper backdrop, tan model, a floor shadow in the paper's own grey ray touching the border
+    im = Image.new("RGB", (420, 520), (250, 242, 225))
+    d = ImageDraw.Draw(im)
+    d.rectangle([60, 80, 340, 400], fill=(200, 170, 110))
+    d.rectangle([40, 400, 420, 520], fill=(200, 194, 180))      # 0.8 x the paper colour, to the bottom edge
+    p = tmp_path / "warm.png"
+    im.save(p)
+    r = J(m.reference_add(str(p), name="warm", view="front"))
+    assert r["illuminant_gain"] and all(0.85 <= g <= 1.25 for g in r["illuminant_gain"])
+    assert r["shadow_fraction"] > 0.05
+    assert r["height"] < 345                                    # the shadow band (40 px) is cut off
+    cols = J(m.reference_colours("warm", k=2))
+    assert cols["white_balance_applied"]
+    main = cols["clusters"][0]
+    assert main["rgb"][0] < 212 and main["rgb"][2] > 118        # white-balanced, not the raw warm cast
+    assert main.get("candidates") and isinstance(main.get("ambiguous"), bool)
+
+
+def test_reference_calibrate_two_axes_and_part_span(m, tmp_path):
+    p = _photo(tmp_path / "ref.png")
+    J(m.reference_add(str(p), name="toy", view="front"))
+    cal = J(m.reference_calibrate("toy", points=[[0.15, 0.5], [0.85, 0.5]], stud_distance=14,
+                                  points_vertical=[[0.5, 0.25], [0.5, 0.75]], stud_distance_vertical=10))
+    assert cal["px_per_stud_y"] > cal["px_per_stud"] * 1.1
+    assert cal["px_per_plate"] == pytest.approx(cal["px_per_stud_y"] * 8.0 / 20.0, abs=0.02)
+    assert "scales differ" in cal.get("note", "")
+    # the same width, read from the part's own size (3004 is 2 studs wide)
+    cal2 = J(m.reference_calibrate("toy", points=[[0.15, 0.5], [0.85, 0.5]], part="3004"))
+    assert cal2["px_per_stud"] == pytest.approx(cal["px_per_stud"] * 7.0, abs=0.3)
+    # re-adding the same photo keeps the calibration
+    r2 = J(m.reference_add(str(p), name="toy", view="front"))
+    assert r2["calibration_kept"] is True
+    assert J(m.reproduce_status("toy"))["calibrated"] is True
+
+
+def test_reproduce_reopens_on_failed_verify_snapshots_and_reports(m, tmp_path):
+    from brickcad import reproduce, reference
+    p = _photo(tmp_path / "ref.png")
+    J(m.reference_add(str(p), name="toy", view="front"))
+    J(m.reference_calibrate("toy", points=[[0.15, 0.5], [0.85, 0.5]], stud_distance=14))
+    J(m.reference_inventory("toy", add=[{"part": "3004", "color": "Tan", "count": 1, "evidence": "body"}]))
+    J(m.add_part("3004", "Tan"))
+    st = J(m.reproduce_status("toy"))
+    assert st["model"]["snapshot"] and Path(st["model"]["snapshot"]).is_file()
+    root = Path(os.environ["BRICKCAD_REFERENCES"])
+    stt = reference.load_state(root, "toy")
+    stt["last_verify"] = {"passed": True, "view": "front", "silhouette_iou": 0.8, "min_iou": 0.55}
+    reference.save_state(root, "toy", stt)
+    assert J(m.reproduce_finish("toy"))["ok"]
+    rep = J(m.reproduce_report("toy"))
+    assert rep["ok"] and rep["finished"] and Path(rep["report"]).is_file()
+    assert "## Inventory" in Path(rep["report"]).read_text()
+    # a render that does not match the photo reopens the finished reproduction
+    def render_small(s, path, **kw):
+        im = Image.new("RGB", (400, 500), (250, 250, 250))
+        d = ImageDraw.Draw(im)
+        d.rectangle([20, 20, 100, 480], fill=(180, 150, 100))
+        d.rectangle([300, 20, 380, 480], fill=(180, 150, 100))     # two columns: the box silhouette is half empty
+        im.save(path)
+    lv = reproduce.verify(root, "toy", m._sess(), view="front", render_fn=render_small, min_iou=0.9)
+    assert lv["passed"] is False and lv.get("reopened")
+    assert J(m.reproduce_status("toy"))["finished"] is False
+
+
+def test_refused_placement_surfaces_in_status_and_next(m, tmp_path):
+    p = _photo(tmp_path / "ref.png")
+    J(m.reference_add(str(p), name="toy", view="front"))
+    J(m.reference_inventory("toy", add=[{"part": "3004", "color": "Tan", "count": 1, "evidence": "body"}]))
+    J(m.reproduce_start("toy"))
+    J(m.place_on_grid("3069b", "Tan", cell=[0, 0], level=0))
+    r = J(m.place_on_grid("3004", "Tan", cell=[0, 0], level=1))
+    assert "refused" in r["error"]
+    st = J(m.reproduce_status("toy"))
+    assert st["last_refusal"] and st["last_refusal"]["error"].startswith("refused")
+    nx = J(m.reproduce_next("toy"))
+    assert any(n["tool"] == "fix the refused placement" for n in nx["next"])

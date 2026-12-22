@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -15,9 +16,20 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 THRESH = 26.0            # RGB max-channel distance from the background that counts as the model
 MIN_COMP = 0.002         # keep components at least this share of the largest (dust/specks dropped)
 SMALL_HOLE = 0.002       # fill holes (specular gaps) up to this share of the image; larger openings stay open
+SHADOW_RESID = 24.0      # a pixel this close to the background's own grey ray is paper, not a part
+SHADOW_DARK = 0.985      # ... when it is darker than the paper along that ray
+BG_NEUTRAL = 30          # border colour channel spread (max-min) at most this: a white/grey backdrop
+BG_BRIGHT = 170          # border mean at least this: a bright backdrop
 ALPHA_MIN = 8
 WORK_SIDE = 2000         # longest side of the prepared working image
 PANEL = 420              # side of a compare panel
+
+try:
+    from scipy import ndimage as _ndimage
+except ImportError:      # scipy is a declared dependency; without it masks keep their specks and shadows
+    _ndimage = None
+    print("warning (brickcad): scipy is missing - reference masks are not cleaned (holes, specks, shadows)",
+          file=sys.stderr)
 
 
 def slug(name: str) -> str:
@@ -70,38 +82,89 @@ def _open_rgb(path) -> tuple[Image.Image, np.ndarray | None]:
     return im.convert("RGB"), alpha
 
 
-def _foreground(im: Image.Image, alpha=None) -> np.ndarray:
-    """Boolean mask of the model against its background: the alpha channel when there is one, else the
-    pixels unlike the border colour, with small specks dropped and small holes filled. Enclosed openings
-    the size of an arch window or a frame's see-through gap stay open - they are background, not model."""
+def _border_bg(rgb: np.ndarray) -> np.ndarray:
+    """Median colour of the image's outer border: the background (paper, table) the model lies on."""
+    b = max(1, min(rgb.shape[:2]) // 50)
+    border = np.concatenate([rgb[:b].reshape(-1, 3), rgb[-b:].reshape(-1, 3),
+                             rgb[:, :b].reshape(-1, 3), rgb[:, -b:].reshape(-1, 3)])
+    return np.median(border, axis=0)
+
+
+def _bg_usable(bg: np.ndarray) -> bool:
+    """A bright, near-neutral border: a white paper backdrop (worth white-balancing and shadow-removing)."""
+    return float(bg.max() - bg.min()) <= BG_NEUTRAL and float(bg.mean()) >= BG_BRIGHT
+
+
+def _shadow_pixels(rgb: np.ndarray, bg: np.ndarray) -> np.ndarray:
+    """Pixels darker than the paper along its own colour ray and close to that ray: the model's cast shadow."""
+    f = rgb.astype(np.float32)
+    bgv = np.asarray(bg, np.float32)
+    denom = float(bgv @ bgv) or 1.0
+    t = (f @ bgv) / denom
+    resid = np.sqrt(((f - t[..., None] * bgv) ** 2).sum(2))
+    return (t < SHADOW_DARK) & (t > 0.3) & (resid < SHADOW_RESID)
+
+
+def _segment(im: Image.Image, alpha=None) -> tuple[np.ndarray, dict]:
+    """Foreground mask of the model and what the background says about the photo: the border colour, whether
+    it is a white paper backdrop, the white-balance gain that would make it paper-white, how much shadow was
+    removed. The mask keeps enclosed openings (an arch window, a see-through gap) open, fills only small holes
+    (specular gaps) and drops floor shadows connected to the border on a bright neutral backdrop."""
+    rgb = np.asarray(im.convert("RGB"), dtype=np.int16)
+    info = {"bg": None, "neutral_bg": False, "illuminant_gain": None, "shadow_fraction": 0.0}
     if alpha is not None:
         m = alpha > ALPHA_MIN
     else:
-        rgb = np.asarray(im.convert("RGB"), dtype=np.int16)
-        b = max(1, min(rgb.shape[:2]) // 50)
-        border = np.concatenate([rgb[:b].reshape(-1, 3), rgb[-b:].reshape(-1, 3),
-                                 rgb[:, :b].reshape(-1, 3), rgb[:, -b:].reshape(-1, 3)])
-        bg = np.median(border, axis=0)
+        bg = _border_bg(rgb)
+        info["bg"] = [int(v) for v in bg]
+        neutral = _bg_usable(bg)
+        info["neutral_bg"] = bool(neutral)
+        if neutral:
+            gain = [round(float(255.0 / max(1.0, v)), 3) for v in bg]
+            if all(0.85 <= g <= 1.25 for g in gain):
+                info["illuminant_gain"] = gain
         m = np.max(np.abs(rgb - bg), axis=2) > THRESH
-    try:
-        from scipy import ndimage
-        filled = ndimage.binary_fill_holes(m)
+        if neutral and _ndimage is not None:
+            bg_like = (~m) | _shadow_pixels(rgb, bg)
+            lab, n = _ndimage.label(bg_like)
+            if n:
+                edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+                edge = edge[edge > 0]
+                if len(edge):
+                    conn = np.isin(lab, edge)
+                    removed = m & conn
+                    if removed.any():
+                        info["shadow_fraction"] = round(float(removed.mean()), 3)
+                        m = m & ~conn
+    if _ndimage is not None:
+        filled = _ndimage.binary_fill_holes(m)
         holes = filled & ~m
         if holes.any():
-            hlab, nh = ndimage.label(holes)
-            hsizes = ndimage.sum(holes, hlab, range(1, nh + 1))
+            hlab, nh = _ndimage.label(holes)
+            hsizes = _ndimage.sum(holes, hlab, range(1, nh + 1))
             limit = max(64.0, SMALL_HOLE * float(m.size))
             small = np.nonzero(hsizes <= limit)[0] + 1
             if len(small):
                 m = m | np.isin(hlab, small)
-        lab, n = ndimage.label(m)
+        lab, n = _ndimage.label(m)
         if n > 1:
-            sizes = ndimage.sum(m, lab, range(1, n + 1))
+            sizes = _ndimage.sum(m, lab, range(1, n + 1))
             keep = np.nonzero(sizes >= max(20.0, MIN_COMP * float(sizes.max())))[0] + 1
             m = np.isin(lab, keep)
-    except Exception:
-        pass
-    return m
+    return m, info
+
+
+def _foreground(im: Image.Image, alpha=None) -> np.ndarray:
+    """Boolean mask of the model against its background (see _segment)."""
+    return _segment(im, alpha)[0]
+
+
+def _balance(arr: np.ndarray, gain) -> np.ndarray:
+    """Apply a per-channel white-balance gain (a white paper backdrop mapped to paper white)."""
+    if not gain:
+        return arr
+    g = np.asarray(gain, dtype=np.float32)
+    return np.clip(arr.astype(np.float32) * g, 0.0, 255.0)
 
 
 def _bbox(mask: np.ndarray) -> tuple[int, int, int, int]:
@@ -155,7 +218,7 @@ def prepare(path: Path, out_dir: Path, view: str = "front", rectify=None, max_si
         rgb = rgb.resize(size, Image.Resampling.LANCZOS)
         if alpha is not None:
             alpha = np.asarray(Image.fromarray(alpha, "L").resize(size, Image.Resampling.BILINEAR))
-    mask = _foreground(rgb, alpha)
+    mask, info = _segment(rgb, alpha)
     x0, y0, x1, y1 = _bbox(mask)
     pad = max(2, min(rgb.size) // 100)
     cx0, cy0 = max(0, x0 - pad), max(0, y0 - pad)
@@ -171,7 +234,13 @@ def prepare(path: Path, out_dir: Path, view: str = "front", rectify=None, max_si
         "clean": clean_path.name, "mask": mask_path.name, "active": "clean", "rectified": False,
         "bbox_original": [cx0, cy0, cx1, cy1],
         "foreground_fraction": round(float(mask.mean()), 3),
+        "background_rgb": info["bg"],
+        "shadow_fraction": info["shadow_fraction"],
+        "illuminant_gain": info["illuminant_gain"],
     }
+    if info["illuminant_gain"]:
+        meta["white_balance"] = (f"background is near-neutral ({info['bg']}): colours and the comparison use "
+                                 f"the gain {info['illuminant_gain']} that makes it paper-white")
     if rectify:
         or_im, or_m = _rectify(rgb, mask, rectify)
         op, mp = out_dir / f"{slug(view)}_ortho.png", out_dir / f"{slug(view)}_mask_ortho.png"
@@ -189,10 +258,18 @@ def _view(st: dict, view: str) -> dict:
     return views[view]
 
 
-def add(root: Path, name: str, path, view: str = "front", rectify=None) -> dict:
+def add(root: Path, name: str, path, view: str = "front", rectify=None, keep_calibration: bool = True) -> dict:
     st = load_state(root, name)
     d = ref_dir(root, name)
+    old = (st.get("views") or {}).get(view)
     meta = prepare(Path(path), d, view, rectify)
+    kept = False
+    if keep_calibration and old and old.get("calibration") and \
+            int(old.get("width", -1)) == int(meta["width"]) and int(old.get("height", -1)) == int(meta["height"]):
+        meta["calibration"] = old["calibration"]
+        if old.get("grid"):
+            meta["grid"] = old["grid"]
+        kept = True
     st.setdefault("views", {})[view] = meta
     save_state(root, name, st)
     out = dict(meta)
@@ -200,6 +277,10 @@ def add(root: Path, name: str, path, view: str = "front", rectify=None) -> dict:
         if meta.get(k):
             out[k] = _abs(root, name, meta[k])
     out["reference"] = str(d)
+    if old is not None:
+        out["calibration_kept"] = kept
+        if not kept and old.get("calibration"):
+            out["calibration_dropped"] = "the re-prepared image changed size: calibrate this view again"
     return out
 
 
@@ -212,42 +293,69 @@ def active_files(root: Path, name: str, view: str) -> tuple[Path, Path, dict]:
     return d / meta[img_key], d / meta[mask_key], meta
 
 
+def _scale_from(points, stud_distance, unit, w, h) -> float:
+    """Pixels per stud from two normalised points `stud_distance` `unit`s apart."""
+    if not points or len(points) != 2 or stud_distance is None:
+        raise ValueError("calibrate needs px_per_stud= or points=[[x1, y1], [x2, y2]] (normalised 0..1) "
+                         "with stud_distance= (the distance between them in `unit`: stud, plate or brick)")
+    (ax, ay), (bx, by) = points
+    dist = math.hypot((float(bx) - float(ax)) * w, (float(by) - float(ay)) * h)
+    per = {"stud": 20.0, "plate": 8.0, "brick": 24.0}.get(str(unit).lower())
+    if per is None:
+        raise ValueError("unit is stud, plate or brick")
+    ldu = float(stud_distance) * per
+    if ldu <= 0 or dist <= 0:
+        raise ValueError("points and stud_distance must be positive and apart")
+    return dist / float(stud_distance)
+
+
 def calibrate(root: Path, name: str, view: str = "front", points=None, stud_distance=None,
-              unit: str = "stud", px_per_stud=None) -> dict:
+              unit: str = "stud", px_per_stud=None,
+              points_vertical=None, stud_distance_vertical=None, unit_vertical: str = "stud",
+              px_per_stud_y=None) -> dict:
+    """Calibrate the photo scale. `points`/`stud_distance` (or `px_per_stud`) give pixels per stud across the
+    photo; `points_vertical`/`stud_distance_vertical` (or `px_per_stud_y`) give it up the photo - a phone shot
+    of a flat wall is often 3-8% off square, and the stud grid and levels then drift from one end to the other.
+    Without a vertical pair the horizontal scale is used for both (isotropic)."""
     st = load_state(root, name)
     meta = _view(st, view)
     w, h = int(meta["width"]), int(meta["height"])
     if px_per_stud is not None:
         pps = float(px_per_stud)
     else:
-        if not points or len(points) != 2 or stud_distance is None:
-            raise ValueError("calibrate needs px_per_stud= or points=[[x1, y1], [x2, y2]] (normalised 0..1) "
-                             "with stud_distance= (the distance between them in `unit`: stud, plate or brick)")
-        (ax, ay), (bx, by) = points
-        dist = math.hypot((float(bx) - float(ax)) * w, (float(by) - float(ay)) * h)
-        per = {"stud": 20.0, "plate": 8.0, "brick": 24.0}.get(str(unit).lower())
-        if per is None:
-            raise ValueError("unit is stud, plate or brick")
-        ldu = float(stud_distance) * per
-        if ldu <= 0 or dist <= 0:
-            raise ValueError("points and stud_distance must be positive and apart")
-        pps = dist / stud_distance
+        pps = _scale_from(points, stud_distance, unit, w, h)
     if pps <= 0:
         raise ValueError("px_per_stud must be positive")
+    if px_per_stud_y is not None:
+        pps_y = float(px_per_stud_y)
+    elif points_vertical is not None or stud_distance_vertical is not None:
+        pps_y = _scale_from(points_vertical, stud_distance_vertical, unit_vertical, w, h)
+    else:
+        pps_y = pps
+    if pps_y <= 0:
+        raise ValueError("px_per_stud_y must be positive")
     px_per_ldu = pps / 20.0
+    px_per_plate = pps_y * 8.0 / 20.0
     _, mask_path, _ = active_files(root, name, view)
     mask = np.asarray(Image.open(mask_path).convert("L")) > 127
     x0, y0, x1, y1 = _bbox(mask)
-    meta["calibration"] = {
-        "px_per_stud": round(pps, 4), "px_per_ldu": round(px_per_ldu, 4),
-        "px_per_plate": round(px_per_ldu * 8.0, 4),
+    cal = {
+        "px_per_stud": round(pps, 4), "px_per_stud_y": round(pps_y, 4),
+        "px_per_ldu": round(px_per_ldu, 4),
+        "px_per_plate": round(px_per_plate, 4),
+        "anisotropy": round(pps_y / pps, 3),
         "content_bbox": [x0, y0, x1, y1],
         "width_studs": round((x1 - x0) / pps, 2),
-        "height_plates": round((y1 - y0) / (px_per_ldu * 8.0), 2),
-        "height_studs": round((y1 - y0) / pps, 2),
+        "height_plates": round((y1 - y0) / px_per_plate, 2),
+        "height_studs": round((y1 - y0) / pps_y, 2),
     }
+    if abs(pps_y / pps - 1.0) > 0.03:
+        cal["note"] = (f"the vertical and horizontal scales differ by {abs(pps_y / pps - 1.0) * 100:.1f}% "
+                       f"(anisotropy {cal['anisotropy']}): the grid uses both, but cells near the far end of the "
+                       f"photo may drift - consider reference_add(rectify=...) or a second calibration pair")
+    meta["calibration"] = cal
     save_state(root, name, st)
-    return dict(view=view, **meta["calibration"])
+    return dict(view=view, **cal)
 
 
 def grid(root: Path, name: str, view: str = "front", spacing: float = 1.0) -> dict:
@@ -334,9 +442,10 @@ def crop(root: Path, name: str, view: str = "front", box=None, zoom: float = 2.0
 
 def colours(root: Path, name: str, view: str = "front", k: int = 8, lib_colours=None) -> dict:
     st = load_state(root, name)
-    _view(st, view)
+    meta = _view(st, view)
     img_path, mask_path, _ = active_files(root, name, view)
-    rgb = np.asarray(Image.open(img_path).convert("RGB"), dtype=np.float32)
+    rgb = _balance(np.asarray(Image.open(img_path).convert("RGB"), dtype=np.float32),
+                   meta.get("illuminant_gain"))
     mask = np.asarray(Image.open(mask_path).convert("L")) > 127
     pts = rgb[mask]
     if not len(pts):
@@ -375,19 +484,23 @@ def colours(root: Path, name: str, view: str = "front", k: int = 8, lib_colours=
         if share < 0.002:
             continue
         r, g, b = [int(round(max(0, min(255, v)))) for v in c]
-        best = None
-        for nm, prgb in palette:
-            dist = (r - prgb[0]) ** 2 + (g - prgb[1]) ** 2 + (b - prgb[2]) ** 2
-            if best is None or dist < best[0]:
-                best = (dist, nm, prgb)
+        ranked = sorted(((math.sqrt((r - prgb[0]) ** 2 + (g - prgb[1]) ** 2 + (b - prgb[2]) ** 2), nm, prgb)
+                         for nm, prgb in palette), key=lambda t: t[0])
         row = {"rgb": [r, g, b], "hex": f"#{r:02X}{g:02X}{b:02X}", "share": round(share, 3)}
-        if best is not None:
-            row.update(ldraw_colour=best[1], ldraw_hex="#%02X%02X%02X" % best[2],
-                       distance=round(math.sqrt(best[0]), 1))
+        if ranked:
+            dist, nm, prgb = ranked[0]
+            near = [dict(colour=nm_, distance=round(d_, 1)) for d_, nm_, _ in ranked
+                    if d_ <= dist + 35.0][:3]
+            row.update(ldraw_colour=nm, ldraw_hex="#%02X%02X%02X" % prgb,
+                       distance=round(dist, 1), candidates=near,
+                       ambiguous=bool(len(near) > 1 and near[1]["distance"] - near[0]["distance"] <= 5.0))
         out.append(row)
     out.sort(key=lambda x: -x["share"])
     return dict(view=view, clusters=out[:k],
-                note="verify a colour with colours(part=...) and parts_search(..., colour=...)")
+                white_balance_applied=bool(meta.get("illuminant_gain")),
+                note="verify a colour with colours(part=...) and parts_search(..., colour=...); a cluster whose "
+                     "two nearest LDraw colours are within 5 units is marked ambiguous - pick with the part's "
+                     "known colours")
 
 
 def inventory_update(root: Path, name: str, add=None, remove=None, clear: bool = False) -> list[dict]:
@@ -470,11 +583,14 @@ def _crop_mask_box(rgb: Image.Image, mask: np.ndarray):
 
 
 def compare(ref_img: Path, ref_mask: Path, model_png: Path, out_png: Path,
-            min_iou: float = 0.55) -> dict:
+            min_iou: float = 0.55, balance=None) -> dict:
     """Compare a model render with the reference: silhouette IoU after each is cropped to its own content
     box and the render is fitted to the reference box, colour difference on the overlap, aspect ratios; writes
-    a side-by-side + overlay PNG."""
+    a side-by-side + overlay PNG with the scores on it. `balance` is the white-balance gain (from the photo's
+    paper backdrop) applied to the reference before the colour difference is measured."""
     ref = Image.open(ref_img).convert("RGB")
+    if balance:
+        ref = Image.fromarray(_balance(np.asarray(ref, dtype=np.float32), balance).astype(np.uint8), "RGB")
     rmask = np.asarray(Image.open(ref_mask).convert("L")) > 127
     ren = Image.open(model_png).convert("RGB")
     mmask = _foreground(ren)
@@ -492,6 +608,7 @@ def compare(ref_img: Path, ref_mask: Path, model_png: Path, out_png: Path,
     mae = float(np.abs(ref_a - ren_a)[both].mean()) if both.any() else 255.0
     ref_aspect = rc.width / max(1, rc.height)
     ren_aspect = mc.width / max(1, mc.height)
+    aspect_diff = abs(ref_aspect - ren_aspect)
     # panels: reference, render, overlay (red reference-only, blue render-only, green both)
     def fit(im: Image.Image) -> Image.Image:
         c = Image.new("RGB", (PANEL, PANEL), (255, 255, 255))
@@ -503,24 +620,28 @@ def compare(ref_img: Path, ref_mask: Path, model_png: Path, out_png: Path,
     over[rm & ~mmr] = (232, 88, 88)
     over[mmr & ~rm] = (88, 120, 232)
     over[both] = (96, 180, 110)
-    canvas = Image.new("RGB", (PANEL * 3 + 16, PANEL + 22), (245, 245, 245))
+    canvas = Image.new("RGB", (PANEL * 3 + 16, PANEL + 46), (245, 245, 245))
     canvas.paste(fit(rc), (4, 20))
     canvas.paste(fit(mc), (PANEL + 8, 20))
     canvas.paste(fit(Image.fromarray(over, "RGB")), (PANEL * 2 + 12, 20))
+    scores = (f"IoU {iou:.3f} (min {float(min_iou):.2f})   colour MAE {mae:.1f}   aspect diff {aspect_diff:.3f}"
+              + ("   colour-balanced from the paper backdrop" if balance else ""))
     try:
         dr = ImageDraw.Draw(canvas)
         font = ImageFont.load_default(size=14)
         dr.text((6, 3), "reference", fill=(20, 20, 20), font=font)
         dr.text((PANEL + 10, 3), "model render", fill=(20, 20, 20), font=font)
         dr.text((PANEL * 2 + 14, 3), "overlay (red ref only, blue model only, green both)", fill=(20, 20, 20), font=font)
-    except Exception:
-        pass
+        dr.text((6, PANEL + 24), scores, fill=(20, 20, 20), font=font)
+    except Exception as e:      # (the picture stands without its labels: a font may be missing)
+        print(f"warning (brickcad): compare image labels not drawn: {type(e).__name__}: {e}", file=sys.stderr)
     out_png.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_png)
     return dict(silhouette_iou=round(iou, 3),
                 colour_mae=round(mae, 1),
+                colour_balanced=bool(balance),
                 ref_aspect=round(ref_aspect, 3), render_aspect=round(ren_aspect, 3),
-                aspect_diff=round(abs(ref_aspect - ren_aspect), 3),
+                aspect_diff=round(aspect_diff, 3),
                 ref_px=list(rc.size), render_px=list(mc.size),
                 ref_mean_rgb=[int(round(v)) for v in ref_a[rm].mean(0)] if rm.any() else None,
                 render_mean_rgb=[int(round(v)) for v in np.asarray(mc, dtype=np.float32)[mm].mean(0)] if mm.any() else None,

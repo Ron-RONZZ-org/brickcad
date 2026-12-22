@@ -4,10 +4,40 @@ the one-step tools (place_on_grid, seats/attach, check, bom, render)."""
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
 
 from . import reference
+
+# the last refused placement this process saw (mcp_server's wrapper notes it): the status and the next steps
+# repeat its hints, so a designer reading status() sees why the last part did not go in without scrolling back
+_LAST_REFUSAL = None
+
+
+def note_refusal(tool: str, info: dict) -> None:
+    """Remember the last refused placement (tool name, error text, hints)."""
+    global _LAST_REFUSAL
+    _LAST_REFUSAL = dict(tool=tool, at=time.time(), **{k: v for k, v in info.items() if k != "error"},
+                         error=str(info.get("error", ""))[:400])
+
+
+def last_refusal() -> dict | None:
+    return dict(_LAST_REFUSAL) if _LAST_REFUSAL else None
+
+
+def _snapshot(d: Path, s) -> dict:
+    """Write the model as it stands into the reference folder: the session lives in memory and a server crash
+    would lose an unsaved build."""
+    p = d / "model_snapshot.mpd"
+    try:
+        s.save(str(p))
+        return {"snapshot": str(p.resolve())}
+    except Exception as e:      # (a snapshot is a convenience: the status / comparison still stand without it)
+        print(f"warning (brickcad): could not write the model snapshot {p}: {type(e).__name__}: {e}",
+              file=sys.stderr)
+        return {"snapshot_error": f"{type(e).__name__}: {e}"[:200]}
+
 
 STAGES = [
     {"id": "inventory", "title": "Inventory: list every part from the photos (parts_search / part_info, colour, count)"},
@@ -97,6 +127,13 @@ def _recommend(st: dict, diff: dict, health: dict, calibrated: bool) -> list[dic
                     "why": "the reproduction is closed (report.md written): save the model, build the "
                            "instructions and BOM; publish with license='Q613'"})
         return out
+    ref_ = last_refusal()
+    if ref_ and (missing or extras or not health.get("ok")):
+        out.append({"tool": "fix the refused placement",
+                    "args": {"tool": ref_.get("tool"), "error": ref_.get("error", "")[:160]},
+                    "why": "the last placement was refused (nothing was placed): act on its hints before "
+                           "retrying the missing parts",
+                    "hints": {k: v for k, v in ref_.items() if k not in ("tool", "at", "error")}})
     if not missing and not extras and health.get("ok"):
         if not lv:
             v = next(iter(views))
@@ -117,6 +154,8 @@ def _recommend(st: dict, diff: dict, health: dict, calibrated: bool) -> list[dic
 
 
 def start(root: Path, name: str, stages=None, s=None) -> dict:
+    global _LAST_REFUSAL
+    _LAST_REFUSAL = None
     st = reference.load_state(root, name)
     if not st.get("stages") or stages:
         st["stages"] = [dict(s_) for s_ in (stages or STAGES)]
@@ -130,6 +169,7 @@ def status(root: Path, name: str, s=None) -> dict:
     st = reference.load_state(root, name)
     views = st.get("views") or {}
     calibrated = any(bool(v.get("calibration")) for v in views.values())
+    d = reference.ref_dir(root, name)
     if s is None:
         diff = {"rows": [], "extras": [], "target_total": sum(int(e.get("count", 0)) for e in st.get("inventory") or []),
                 "placed_total": 0, "missing_total": sum(int(e.get("count", 0)) for e in st.get("inventory") or []),
@@ -138,7 +178,7 @@ def status(root: Path, name: str, s=None) -> dict:
     else:
         diff = reference.inventory_diff(st.get("inventory") or [], s.bom())
         health = _health(s)
-    d = reference.ref_dir(root, name)
+        health.update(_snapshot(d, s))
     views_out = {}
     for v, m in views.items():
         img_key = "ortho" if m.get("active") == "ortho" and m.get("ortho") else "clean"
@@ -163,6 +203,7 @@ def status(root: Path, name: str, s=None) -> dict:
         "finished": bool(st.get("finished")),
         "finished_at": st.get("finished_at"),
         "waivers": st.get("waivers") or [],
+        "last_refusal": last_refusal(),
         "next": _recommend(st, diff, health, calibrated),
     }
 
@@ -187,18 +228,22 @@ def verify(root: Path, name: str, s, view: str = "front", render_fn=None, lat: f
     h = int(max(400, min(1000, int(meta.get("height") or 600))))
     render_fn(s, str(rp), lat=float(lat), lon=float(lon), size=(w, h), perspective=False, others="normal")
     out_png = d / f"{reference.slug(view)}_compare.png"
-    cmp = reference.compare(img_p, mask_p, rp, out_png, min_iou=min_iou)
+    cmp = reference.compare(img_p, mask_p, rp, out_png, min_iou=min_iou,
+                            balance=meta.get("illuminant_gain"))
     lv = dict(view=view, at=time.time(), model_render=str(rp.resolve()),
               reference_image=str(img_p.resolve()), **cmp)
+    lv.update(_snapshot(d, s))
     st["last_verify"] = lv
+    if not lv.get("passed") and st.get("finished"):
+        # (a closed reproduction that now fails its check is no longer closed: report.md is stale)
+        st["finished"] = False
+        st["finished_at"] = None
+        lv["reopened"] = "this comparison failed: the reproduction is no longer marked finished"
     reference.save_state(root, name, st)
     return lv
 
 
-def finish(root: Path, name: str, s, accept_deviations: str = "") -> dict:
-    st = reference.load_state(root, name)
-    diff = reference.inventory_diff(st.get("inventory") or [], s.bom())
-    health = _health(s)
+def _issues(st: dict, diff: dict, health: dict) -> list[str]:
     lv = st.get("last_verify") or {}
     issues = []
     if not st.get("inventory"):
@@ -217,15 +262,10 @@ def finish(root: Path, name: str, s, accept_deviations: str = "") -> dict:
     elif not lv.get("passed"):
         issues.append(f"reference comparison did not pass: silhouette_iou={lv.get('silhouette_iou')} "
                       f"(min {lv.get('min_iou')})")
-    if issues and not str(accept_deviations or "").strip():
-        return dict(ok=False, issues=issues, inventory=diff, model=health, last_verify=lv or None,
-                    note="fix the issues above, or call reproduce_finish(accept_deviations='<reason>') to "
-                         "record them as accepted deviations")
-    if issues:
-        st.setdefault("waivers", []).append(dict(at=time.time(), reason=str(accept_deviations), issues=issues))
-    st["finished"] = True
-    st["finished_at"] = time.time()
-    reference.save_state(root, name, st)
+    return issues
+
+
+def write_report(root: Path, name: str, st: dict, diff: dict, health: dict, lv: dict) -> Path:
     d = reference.ref_dir(root, name)
     rep = d / "report.md"
     lines = [f"# Reproduction report: {st.get('name') or name}", "", f"Reference: {d}", ""]
@@ -247,6 +287,39 @@ def finish(root: Path, name: str, s, accept_deviations: str = "") -> dict:
         lines += ["", "## Accepted deviations", ""] + [f"- {w.get('reason')}: {'; '.join(w.get('issues') or [])}"
                                                        for w in st["waivers"]]
     rep.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return rep
+
+
+def finish(root: Path, name: str, s, accept_deviations: str = "") -> dict:
+    st = reference.load_state(root, name)
+    diff = reference.inventory_diff(st.get("inventory") or [], s.bom())
+    health = _health(s)
+    lv = st.get("last_verify") or {}
+    issues = _issues(st, diff, health)
+    if issues and not str(accept_deviations or "").strip():
+        return dict(ok=False, issues=issues, inventory=diff, model=health, last_verify=lv or None,
+                    note="fix the issues above, or call reproduce_finish(accept_deviations='<reason>') to "
+                         "record them as accepted deviations")
+    if issues:
+        st.setdefault("waivers", []).append(dict(at=time.time(), reason=str(accept_deviations), issues=issues))
+    st["finished"] = True
+    st["finished_at"] = time.time()
+    reference.save_state(root, name, st)
+    rep = write_report(root, name, st, diff, health, lv)
+    health.update(_snapshot(reference.ref_dir(root, name), s))
     return dict(ok=True, report=str(rep.resolve()), inventory=diff, model=health, last_verify=lv or None,
                 waivers=st.get("waivers") or [],
                 note="reproduction complete; the report is written next to the reference")
+
+
+def report(root: Path, name: str, s) -> dict:
+    """(Re)write report.md from the current state without closing or reopening the reproduction."""
+    st = reference.load_state(root, name)
+    diff = reference.inventory_diff(st.get("inventory") or [], s.bom())
+    health = _health(s)
+    health.update(_snapshot(reference.ref_dir(root, name), s))
+    lv = st.get("last_verify") or {}
+    rep = write_report(root, name, st, diff, health, lv)
+    return dict(ok=True, report=str(rep.resolve()), finished=bool(st.get("finished")),
+                issues=_issues(st, diff, health), inventory=diff, model=health, last_verify=lv or None,
+                note="report rewritten; the reproduction's finished state is unchanged")

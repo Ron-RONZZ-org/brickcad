@@ -727,25 +727,42 @@ optional helpers around the one-step tools (`place_on_grid`, `seats`/`attach`, `
 
 1. `reference_add(path, name, view="front", rectify=[[x,y],...])` - removes the background, crops to the model,
    optionally perspective-corrects a flat elevation from its four corners (normalised 0..1 of the clean image,
-   TL, TR, BR, BL); returns the cleaned image/mask paths. Look at the cleaned image before going on.
-2. `reference_calibrate(name, view, points=[[x1,y1],[x2,y2]], stud_distance=N, unit="stud")` or
-   `px_per_stud=` - pixels per stud/plate; then `reference_grid(name, view)` draws the stud/plate grid to read
+   TL, TR, BR, BL); returns the cleaned image/mask paths (`background_rgb`, `shadow_fraction`,
+   `illuminant_gain` when the backdrop is bright and neutral). Enclosed openings (an arch window, a see-through
+   gap) stay open in the mask; floor shadows connected to the border are dropped and the photo's warm/cool cast
+   is corrected from the paper backdrop for `reference_colours` and the comparison. Look at the cleaned image
+   before going on. Re-adding the same view keeps its calibration and grid when the prepared image is the same
+   size (`calibration_kept`); a changed size says `calibration_dropped`.
+2. `reference_calibrate(name, view, points=[[x1,y1],[x2,y2]], stud_distance=N, unit="stud")` or `px_per_stud=`
+   - pixels per stud across the photo; add `points_vertical=`/`stud_distance_vertical=` (or `px_per_stud_y=`)
+   for the vertical scale when the photo is not square (`anisotropy`; the grid and `reference_crop`'s
+   `stud_box` then use both). `part="40066", span="width"|"depth"|"height"` takes the distance from the
+   part's own LDU size - no stud counting. Then `reference_grid(name, view)` draws the stud/plate grid to read
    cells and levels. `reference_crop(name, view, box=[x0,y0,x1,y1], zoom=2)` for details;
-   `reference_colours(name, view, k=8)` maps the palette to LDraw colour names.
+   `reference_colours(name, view, k=8)` maps the palette to LDraw colour names, each with `candidates` (nearest
+   three) and `ambiguous` when the best two are within 5 units - confirm with `colours(part=...)`.
 3. `reference_inventory(name, add=[{part, color, count, evidence}], ...)` - the target BOM (validate part with
    `parts_search`/`part_info`, colour with `colours()`). Only listed parts belong in a faithful rebuild; the
    reply compares target vs placed counts (`missing`, `extras`).
 4. `reproduce_start(name)` and the guided loop: `reproduce_status(name)` (stages, inventory diff, model health,
-   last comparison, next steps), `reproduce_next(name)` (recommended tool calls), then build with the one-step
+   last comparison, `last_refusal`, next steps, and a `model_snapshot.mpd` written beside the reference so a
+   crash does not lose the build), `reproduce_next(name)` (recommended tool calls), then build with the one-step
    tools: place repeated frames first with `place_on_grid`; for a piece that bridges two or more placed parts
    call `seats(part, onto=[a, b], to_all=True)` (e.g. a 3455 arch spanning two 40066 frames) and `attach` a
-   seat; a refused placement (`error`) is fixed, not ignored.
+   seat; a refused placement (`error`) is fixed, not ignored - its hints surface again in `last_refusal`.
+   Walls are often two studs deep: each 40066 tower can be a front and a back frame; a `40066`'s corner posts
+   (its outer cells) top out three plates below its inner studs, which is where staggered `3307`/`3455` arches
+   seat; a `4728`/`4727`/`24866` flower has a single-cell base with a 2x2 overhang and can sit next to a frame
+   only with a cell between; the 2x2 flowers cannot join the two rows of a wall - a hidden `3022` plate does,
+   and `check()` reports one piece only when something joins them. A green leaf flower is `4727`, not `4728`.
 5. `reference_verify(name, view, min_iou=0.55)` renders the model orthographically, crops both silhouettes to
    their content boxes and reports `silhouette_iou`, `colour_mae`, `aspect_diff` and a side-by-side/overlay
-   image to inspect; `reproduce_verify(name)` adds the model check and assembly check; iterate until it passes.
+   image (with the scores on it) to inspect; `reproduce_verify(name)` adds the model check and assembly check;
+   iterate until it passes.
 6. `reproduce_finish(name)` closes when the inventory is fully placed (no extras), the model check is ok and
    the comparison passed; `accept_deviations="<reason>"` records user-accepted deviations. It writes
-   `references/<name>/report.md`.
+   `references/<name>/report.md`; `reproduce_report(name)` rewrites the report without closing or reopening; a
+   later comparison that fails reopens a finished reproduction (`finished=false`).
 
 ## Parts and colours
 
