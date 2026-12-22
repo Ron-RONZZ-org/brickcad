@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 THRESH = 26.0            # RGB max-channel distance from the background that counts as the model
 MIN_COMP = 0.002         # keep components at least this share of the largest (dust/specks dropped)
+SMALL_HOLE = 0.002       # fill holes (specular gaps) up to this share of the image; larger openings stay open
 ALPHA_MIN = 8
 WORK_SIDE = 2000         # longest side of the prepared working image
 PANEL = 420              # side of a compare panel
@@ -71,7 +72,8 @@ def _open_rgb(path) -> tuple[Image.Image, np.ndarray | None]:
 
 def _foreground(im: Image.Image, alpha=None) -> np.ndarray:
     """Boolean mask of the model against its background: the alpha channel when there is one, else the
-    pixels unlike the border colour, with small specks dropped and holes filled."""
+    pixels unlike the border colour, with small specks dropped and small holes filled. Enclosed openings
+    the size of an arch window or a frame's see-through gap stay open - they are background, not model."""
     if alpha is not None:
         m = alpha > ALPHA_MIN
     else:
@@ -83,7 +85,15 @@ def _foreground(im: Image.Image, alpha=None) -> np.ndarray:
         m = np.max(np.abs(rgb - bg), axis=2) > THRESH
     try:
         from scipy import ndimage
-        m = ndimage.binary_fill_holes(m)
+        filled = ndimage.binary_fill_holes(m)
+        holes = filled & ~m
+        if holes.any():
+            hlab, nh = ndimage.label(holes)
+            hsizes = ndimage.sum(holes, hlab, range(1, nh + 1))
+            limit = max(64.0, SMALL_HOLE * float(m.size))
+            small = np.nonzero(hsizes <= limit)[0] + 1
+            if len(small):
+                m = m | np.isin(hlab, small)
         lab, n = ndimage.label(m)
         if n > 1:
             sizes = ndimage.sum(m, lab, range(1, n + 1))

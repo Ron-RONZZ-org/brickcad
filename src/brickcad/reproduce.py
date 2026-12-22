@@ -91,6 +91,12 @@ def _recommend(st: dict, diff: dict, health: dict, calibrated: bool) -> list[dic
                                        f"pieces={health.get('pieces')} loose={health.get('loose')}",
                     "hints": health.get("hints") or []})
     lv = st.get("last_verify") or {}
+    if st.get("finished") and not missing and not extras and health.get("ok") and lv.get("passed"):
+        out.append({"tool": "save_model / instructions / publish",
+                    "args": {"report": "references/<name>/report.md"},
+                    "why": "the reproduction is closed (report.md written): save the model, build the "
+                           "instructions and BOM; publish with license='Q613'"})
+        return out
     if not missing and not extras and health.get("ok"):
         if not lv:
             v = next(iter(views))
@@ -154,6 +160,8 @@ def status(root: Path, name: str, s=None) -> dict:
         "model": health,
         "stages": _stage_rows(st, diff, health, calibrated),
         "last_verify": st.get("last_verify"),
+        "finished": bool(st.get("finished")),
+        "finished_at": st.get("finished_at"),
         "waivers": st.get("waivers") or [],
         "next": _recommend(st, diff, health, calibrated),
     }
