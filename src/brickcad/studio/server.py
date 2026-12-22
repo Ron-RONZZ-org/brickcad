@@ -403,9 +403,15 @@ class Studio:
     def start(self, background: bool = True, with_mcp: bool = False, open_browser: bool = False,
               announce=None) -> str:
         """Serve the page: on `port`, or the next free one when another studio has it (another agent's, working
-        on another project - its url would show that one's model). Returns the url it really has."""
+        on another project - its url would show that one's model). Returns the url it really has.
+        Under systemd socket activation (LISTEN_FDS) the listening socket systemd passed is served instead of
+        binding one: the first connection starts the unit, so no studio process runs while it is unused."""
         import uvicorn
-        sock, self.port = listen(self.host, self.port)
+        got = inherited_socket()
+        if got is None:
+            sock, self.port = listen(self.host, self.port)
+        else:
+            sock, self.port = got
         url = f"http://{self.host}:{self.port}/"
         if announce:
             announce(url)
@@ -419,6 +425,37 @@ class Studio:
         else:
             self.server.run(sockets=[sock])
         return url
+
+
+def inherited_socket():
+    """(socket, port) from systemd socket activation (LISTEN_FDS, fd 3), or None. Only a listening TCP socket
+    whose LISTEN_PID is this process is taken; anything else systemd may have passed is left alone."""
+    import os
+    import socket
+    try:
+        n = int(os.environ.get("LISTEN_FDS", "0") or 0)
+    except ValueError:
+        n = 0
+    if n < 1:
+        return None
+    forced = str(os.environ.get("BRICKCAD_SOCKET_ACTIVATION", "")).lower() in ("1", "true", "yes")
+    pid = os.environ.get("LISTEN_PID")
+    if not forced and pid not in (None, "") and (not str(pid).isdigit() or int(pid) != os.getpid()):
+        # (a wrapper such as xvfb-run sits between systemd and us: LISTEN_PID names the wrapper, so the unit
+        # sets BRICKCAD_SOCKET_ACTIVATION=1; otherwise only a matching PID is trusted, as systemd specifies)
+        return None
+    try:
+        sock = socket.socket(fileno=3)
+    except OSError:
+        return None
+    try:
+        if sock.family not in (socket.AF_INET, socket.AF_INET6) or \
+                sock.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) != 1:
+            sock.close()
+            return None
+        return sock, int(sock.getsockname()[1])
+    except OSError:
+        return None
 
 
 def listen(host: str, port: int, tries: int = 30):

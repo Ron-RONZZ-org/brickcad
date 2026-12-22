@@ -709,3 +709,54 @@ def test_while_the_view_moves_the_parts_near_it_keep_their_own_shapes(tmp_path):
     assert out["hidden"] == {"cls1": 1, "zero_in_far": True, "near_count": 0}
     # no camera: every part coarse
     assert out["no_view"] == {"classes": [1], "near_count": 0}
+
+
+def test_socket_activation_serves_the_inherited_socket(tmp_path):
+    """systemd socket activation (OpenCode serve / the host unit): LISTEN_FDS + fd 3 is served as it is, with no
+    bind of our own - so the first connection starts the studio and no process runs while it is unused."""
+    import os
+    import socket
+    import subprocess
+    import sys
+    import time
+    import urllib.request
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(16)
+    port = sock.getsockname()[1]
+    script = (
+        "import os, sys, socket, time\n"
+        "fd = int(sys.argv[1])\n"
+        "os.dup2(fd, 3)\n"
+        "os.environ['LISTEN_FDS'] = '1'\n"
+        "os.environ['LISTEN_PID'] = str(os.getpid())\n"
+        "from brickcad.studio.server import Studio\n"
+        "st = Studio(port=0)\n"
+        "url = st.start(background=True)\n"
+        "print(url, flush=True)\n"
+        "while True:\n"
+        "    time.sleep(1)\n"
+    )
+    env = {**os.environ, "BRICKCAD_OUT": str(tmp_path)}
+    proc = subprocess.Popen([sys.executable, "-c", script, str(sock.fileno())], pass_fds=(sock.fileno(),),
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+    try:
+        line = ""
+        t0 = time.time()
+        while time.time() - t0 < 40:
+            line = proc.stdout.readline()
+            if line.startswith("http://"):
+                break
+            if proc.poll() is not None:
+                break
+        assert line.startswith("http://127.0.0.1:%d/" % port), (line, proc.stderr.read() if proc.poll() is not None else "")
+        info = json.loads(urllib.request.urlopen(line.rstrip() + "api/session", timeout=15).read())
+        assert "model" in info and info.get("shared") is False
+    finally:
+        sock.close()
+        proc.terminate()
+        try:
+            proc.wait(10)
+        except Exception:
+            proc.kill()
