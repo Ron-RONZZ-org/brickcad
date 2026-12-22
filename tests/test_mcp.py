@@ -1131,8 +1131,11 @@ def test_attach_takes_a_seat_that_check_calls_tight(mm):
     J(m.place_on_grid("3811", "Dark_Bluish_Grey", cell=[32, 32], level=0))
     for i in (40, 41, 42, 43):
         J(m.place_on_grid("3794", "Dark_Bluish_Grey", cell=[i, 43], level=0, to=[i, 44]))
-    tb = J(m.add_part("18939", "Light_Bluish_Grey", at=[840, -42, 960], turn="y-90"))["id"]
-    J(m.add_part("18938", "Black", at=[840, -42, 960]))
+    # (the turntable ring is seated by the pins and the rail below it, not by a stud: the join guard
+    #  refuses a bare rest on the plates below until then, so it goes in as a loose part)
+    tb = J(m.add_part("18939", "Light_Bluish_Grey", at=[840, -42, 960], turn="y-90",
+                     allow_unjoined=True))["id"]
+    J(m.add_part("18938", "Black", at=[840, -42, 960], allow_unjoined=True))
     pins = [J(m.attach("2780", "Black", to=[f"{tb}:{c}"], prefer=[840, -22, 900]))["id"] for c in ("c2", "c4", "c6")]
     r = J(m.attach("3701", "Dark_Bluish_Grey", to=[p + ":c0" for p in pins], to_all=True,
                    align=[[0, -1, 0], [0, -1, 0]], slide_to=[840, -32, 880]))
