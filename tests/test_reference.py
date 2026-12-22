@@ -163,6 +163,9 @@ def test_reference_calibrate_two_axes_and_part_span(m, tmp_path):
     # the same width, read from the part's own size (3004 is 2 studs wide)
     cal2 = J(m.reference_calibrate("toy", points=[[0.15, 0.5], [0.85, 0.5]], part="3004"))
     assert cal2["px_per_stud"] == pytest.approx(cal["px_per_stud"] * 7.0, abs=0.3)
+    # a span measured in plates converts to studs (1 plate = 0.4 stud), not read as studs
+    cal3 = J(m.reference_calibrate("toy", points=[[0.15, 0.5], [0.85, 0.5]], stud_distance=35, unit="plate"))
+    assert cal3["px_per_stud"] == pytest.approx(cal["px_per_stud"], rel=0.01)
     # re-adding the same photo keeps the calibration
     r2 = J(m.reference_add(str(p), name="toy", view="front"))
     assert r2["calibration_kept"] is True

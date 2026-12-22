@@ -294,7 +294,8 @@ def active_files(root: Path, name: str, view: str) -> tuple[Path, Path, dict]:
 
 
 def _scale_from(points, stud_distance, unit, w, h) -> float:
-    """Pixels per stud from two normalised points `stud_distance` `unit`s apart."""
+    """Pixels per stud from two normalised points `stud_distance` `unit`s apart (unit stud, plate or brick;
+    the span is converted to studs: 1 stud = 20 LDU, 1 plate = 8, 1 brick = 24)."""
     if not points or len(points) != 2 or stud_distance is None:
         raise ValueError("calibrate needs px_per_stud= or points=[[x1, y1], [x2, y2]] (normalised 0..1) "
                          "with stud_distance= (the distance between them in `unit`: stud, plate or brick)")
@@ -306,7 +307,7 @@ def _scale_from(points, stud_distance, unit, w, h) -> float:
     ldu = float(stud_distance) * per
     if ldu <= 0 or dist <= 0:
         raise ValueError("points and stud_distance must be positive and apart")
-    return dist / float(stud_distance)
+    return dist / (ldu / 20.0)
 
 
 def calibrate(root: Path, name: str, view: str = "front", points=None, stud_distance=None,
