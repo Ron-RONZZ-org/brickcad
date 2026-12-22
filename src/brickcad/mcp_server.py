@@ -35,8 +35,8 @@ picked). Rough placement: add_part at a guess, snap_part. The model lives in thi
 save_model("name.mpd") puts it in the folder you work in (your project's, where the person looks for it) - save
 it there as the build goes, after each stage. Printed details - a shop's name, a number, a sign - are stickers:
 sticker_faces(id), then sticker(id, text=...). The manual's cover comes from the design properties
-(title, logo, intended age, set number): set_design_properties(...), then make_cover() or
-make_instructions() (the cover is its first page)."""
+(title, logo, intended age, set number, photo, background, photo role, photo filter):
+set_design_properties(...), then make_cover() or make_instructions() (the cover is its first page)."""
 mcp = _Server("brickcad", instructions=INSTRUCTIONS)
 _tool = mcp.tool
 
@@ -10033,15 +10033,23 @@ def make_instructions(out_dir: str = "", views: dict | None = None, lat: float =
 @mcp.tool()
 def set_design_properties(title: str | None = None, logo: str | None = None,
                           intended_age: str | None = None, set_number: str | None = None,
+                          photo: str | None = None, background: str | None = None,
+                          photo_role: str | None = None, photo_filter: str | None = None,
                           model: str = "") -> str:
     """Set the design-document properties used by the cover (make_cover, make_instructions): `title`, `logo`
-    (a PNG/JPEG/WebP/SVG file, relative to the model file or the output folder), `intended_age` ("8+") and
-    `set_number` ("10300"). Kept in the model file as 0 !BRICKCAD comment lines and saved with it; one undo
-    step. Empty string clears a property; an argument left out is unchanged. With no arguments, lists the
-    properties as they stand."""
+    (a PNG/JPEG/WebP/SVG file, relative to the model file or the output folder), `intended_age` ("8+"),
+    `set_number` ("10300"), `photo` (a PNG/JPEG/WebP photo, discovered beside the model file or the output
+    folder), `background` (a background theme name, `photo:<name>` for a bundled CC0 photo, or `auto` from the
+    model's part colours), `photo_role` (`background` = the photo fills the page, `scene` = the photo of the
+    finished build fills the model card) and `photo_filter` (`auto`, `soft`, `blur`, `dim`, `duotone`, `none`
+    for the background role; `none`, `vignette`, `mild`, `duotone` for the scene role). Kept in the model file
+    as 0 !BRICKCAD comment lines and saved with it; one undo step. Empty string clears a property; an argument
+    left out is unchanged. With no arguments, lists the properties as they stand."""
     s = _sess()
     kw = {}
-    for k, v in (("title", title), ("logo", logo), ("intended_age", intended_age), ("set_number", set_number)):
+    for k, v in (("title", title), ("logo", logo), ("intended_age", intended_age), ("set_number", set_number),
+                 ("photo", photo), ("background", background), ("photo_role", photo_role),
+                 ("photo_filter", photo_filter)):
         if v is not None:
             kw[k] = v
     if not kw:
@@ -10053,13 +10061,24 @@ def set_design_properties(title: str | None = None, logo: str | None = None,
 def make_cover(out_path: str = "", name: str = "cover", dpi: int = 300, page: str = "a4",
                title: str | None = None, logo: str | None = None,
                intended_age: str | None = None, set_number: str | None = None,
+               background: str | None = None, photo: str | None = None,
+               photo_role: str | None = None, photo_filter: str | None = None,
+               focus: list[float] | str | None = None,
                lat: float = 30.0, lon: float = 45.0, model: str = "") -> str:
     """Draw a LEGO-style box cover as a PNG (A4 portrait, 300 DPI by default): the model rendered on a cream
-    card in the brand's navy and yellow, with the title, a custom logo (or the brickcad wordmark), an age
-    badge and a set-number badge. The details come from the model's design properties (set_design_properties):
-    title, logo, intended_age, set_number - a value given here overrides the property, and "" hides it. The
-    cover is also written as cover.png and the first page of make_instructions' PDF. Returns the path, size,
-    dpi, the title/logo used and the design properties read."""
+    card, with the title, a custom logo (or the brickcad wordmark), an age badge and a set-number badge, in a
+    palette chosen for the background. The details come from the model's design properties
+    (set_design_properties): title, logo, intended_age, set_number, photo, background, photo_role,
+    photo_filter - a value given here overrides the property, and "" hides/clears it. `background` picks the
+    page graphic: a theme name (`navy`, `sunset`, `ocean`, `meadow`, `dawn`, `mesh`, `brand-duotone`,
+    `studs`, `brickwork`, `confetti`, `halftone`, `stripes`, `colour-blocks`, `studio`, `sky`, `night`,
+    `bokeh`, `workbench`, `sand`), `photo:<name>` for a bundled CC0 photo (`sky`, `meadow`, `sand`,
+    `workbench`, `night`, `studio`), or `auto` (a gradient tinted from the model's part colours). `photo` is
+    a photo file used in `photo_role`: `background` (page backdrop, simplified by `photo_filter`, default
+    `auto`) or `scene` (a photo of the finished build replaces the rendered model in the card, default
+    filter `none`). `focus` anchors the photo crop: `"auto"`, or [x, y] in 0..1 (default centre). The cover
+    is also written as cover.png and the first page of make_instructions' PDF. Returns the path, size, dpi,
+    the title/logo/background used, the palette, readability ratios and the design properties read."""
     s = _sess()
     if out_path:
         p = Path(out_path).expanduser()
@@ -10069,7 +10088,9 @@ def make_cover(out_path: str = "", name: str = "cover", dpi: int = 300, page: st
         p = _out_dir() / (name if str(name).lower().endswith(".png") else f"{name}.png")
     from .cover import make_cover as _cover
     return _j(_cover(s, p, model=model or None, title=title, logo=logo, intended_age=intended_age,
-                     set_number=set_number, dpi=int(dpi), page=page, lat=lat, lon=lon))
+                     set_number=set_number, dpi=int(dpi), page=page, lat=lat, lon=lon,
+                     background=background, photo=photo, photo_role=photo_role,
+                     photo_filter=photo_filter, focus=focus))
 
 
 @mcp.tool()

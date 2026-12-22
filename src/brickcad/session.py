@@ -725,8 +725,9 @@ class Session:
         return mdl.poses
 
     def properties(self, model: str | None = None) -> dict:
-        """The design-document properties of the model (title, logo, intended age, set number): values from the
-        `0 !BRICKCAD TITLE|LOGO|AGE|SETNUM` comment lines, empty fields left out."""
+        """The design-document properties of the model (title, logo, intended age, set number, photo,
+        background, photo role, photo filter): values from the `0 !BRICKCAD
+        TITLE|LOGO|AGE|SETNUM|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER` comment lines, empty fields left out."""
         mdl = self.model(model)
         self._poses(mdl)
         return {k: v for k, v in getattr(mdl, "properties", {}).items() if v}
@@ -734,15 +735,18 @@ class Session:
     _UNSET = object()
 
     def set_properties(self, title=_UNSET, logo=_UNSET, intended_age=_UNSET, set_number=_UNSET,
+                       photo=_UNSET, background=_UNSET, photo_role=_UNSET, photo_filter=_UNSET,
                        model: str | None = None) -> dict:
-        """Set design-document properties (one undo step): `title`, `logo`, `intended_age`, `set_number`.
-        Strings are trimmed; `""` clears a property, omitted fields are left as they are."""
+        """Set design-document properties (one undo step): `title`, `logo`, `intended_age`, `set_number`,
+        `photo`, `background`, `photo_role` (background|scene), `photo_filter`. Strings are trimmed; `""`
+        clears a property, omitted fields are left as they are."""
         from . import properties as _properties
         mdl = self.model(model)
         self._poses(mdl)
         given = {}
         for field, value in (("title", title), ("logo", logo), ("intended_age", intended_age),
-                             ("set_number", set_number)):
+                             ("set_number", set_number), ("photo", photo), ("background", background),
+                             ("photo_role", photo_role), ("photo_filter", photo_filter)):
             if value is not self._UNSET:
                 given[field] = _properties.clean(value, field)
         now = getattr(mdl, "properties", None)
