@@ -1230,12 +1230,21 @@ differentials and gear trains are all solved the same way.
 your project's - where the person looks for it; save as the build goes, after each stage: a model only in the
 session is lost if the server stops), `bom(export="csv"|"bricklink")`,
 `make_instructions()` (HTML + PDF, the cover as its first page). Set the cover details on the model as
-design properties with `set_design_properties(title=..., logo=..., intended_age="8+", set_number="10300")`
-(kept in the file as `0 !BRICKCAD TITLE|LOGO|AGE|SETNUM` lines; `""` clears one, an omitted one is unchanged);
-`make_cover()` draws the cover alone - A4 portrait at 300 DPI by default (`dpi=`, `page=`), the model on a cream
-card in brand navy and yellow, the bundled brickcad wordmark or a custom PNG/JPEG/WebP/SVG logo (relative logo
-paths resolve beside the model file or in the output folder), the title falling back to the model name, and
-age/set-number badges only where set (`title=`, `logo=`, `intended_age=`, `set_number=` override the properties).
+design properties with `set_design_properties(title=..., logo=..., intended_age="8+", set_number="10300",
+background=..., photo=..., photo_role=..., photo_filter=...)` (kept in the file as `0 !BRICKCAD
+TITLE|LOGO|AGE|SETNUM|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER` lines; `""` clears one, an omitted one is
+unchanged); `make_cover()` draws the cover alone - A4 portrait at 300 DPI by default (`dpi=`, `page=`), the model
+on a cream card in a palette chosen for the background, the bundled brickcad wordmark or a custom
+PNG/JPEG/WebP/SVG logo (relative logo/photo paths resolve beside the model file or in the output folder), the
+title falling back to the model name, and age/set-number badges only where set (`title=`, `logo=`,
+`intended_age=`, `set_number=` override the properties). The background graphic is a procedural theme (`navy`
+default, `sunset`, `ocean`, `meadow`, `dawn`, `mesh`, `brand-duotone`, `studs`, `brickwork`, `confetti`,
+`halftone`, `stripes`, `colour-blocks`, `studio`, `sky`, `night`, `bokeh`, `workbench`, `sand`), a bundled CC0
+photo (`photo:sky|meadow|sand|workbench|night|studio`), `auto` (a gradient tinted from the model's part
+colours) or a photo: `photo_role="background"` fills the page behind the layout (filter `auto|soft|blur|dim|
+duotone|none`, default `auto`, with an automatic readability veil behind the text), `photo_role="scene"` puts a
+photo of the finished build in the model card instead of the render (filter `none|vignette|mild|duotone`).
+`focus=` anchors the photo crop (`"auto"` or [x, y] in 0..1).
 `open_studio()` is brickcad's interface for the person: the model on a
 desk, photo-real, its building replayed part by part, its mechanisms set going - one motion after another,
 each from where the last left the model (a boom raised stays up while its jib goes out; the model's own

@@ -122,7 +122,7 @@ area in detail:
 - **Looks.** Style measured against official sets of the same theme, roofs, streets, minifigures, stickers, mosaics.
 - **Teams.** Several agents can build one scene at the same time: one draws the plots, the others take a building each,
   and one brings them together.
-- **Output.** LDraw files for BrickLink Studio, LDCad or LeoCAD, HTML and PDF instructions with a LEGO-style box cover
+- **Output.** LDraw files for BrickLink Studio, LDCad or LeoCAD, HTML and PDF instructions with a LEGO-style box cover (procedural or bundled CC0 photo backgrounds, a background tinted from the model's colours, or your own photo as backdrop or built-model scene)
   (title, custom logo, intended age and set number from the model's design properties), BrickLink wanted lists, sticker
   sheets at true size.
 
