@@ -14,7 +14,9 @@ from brickcad import box as bx
 from brickcad import cover as cv
 from brickcad import dielines as dl
 from brickcad import export as ex
+from brickcad import layout2d as l2
 from brickcad import package as pkg
+from brickcad import packagingpreview as pv
 from brickcad import properties as pr
 from brickcad import stickers as stk
 
@@ -217,6 +219,7 @@ def test_make_box_and_bag_stub(tmp_path, monkeypatch):
     rb = bx.make_box(s, tmp_path / "m_bag_net.png", format="bag", dpi=36)
     assert tuple(rb["size_mm"]) == (260.0, 380.0, 70.0)
     assert Path(rb["dieline_svg"]).exists() and Path(rb["preview"]).exists()
+    assert "bag mode has no top" not in " ".join(rb["warnings"])
     # explicit too-small box warns without changing the size
     monkeypatch.setattr(artkit, "model_bbox_mm", lambda sess, model=None: (500.0, 400.0, 200.0))
     rx = bx.make_box(s, tmp_path / "small_net.png", size="100x100x30", dpi=24, preview=False)
@@ -225,6 +228,55 @@ def test_make_box_and_bag_stub(tmp_path, monkeypatch):
     with pytest.raises(FileNotFoundError, match="no graphic file"):
         bx.make_box(s, tmp_path / "bad_net.png", dpi=24, preview=False,
                     custom_graphic=[dict(path="missing-badge.png", where="box")])
+
+
+def test_packaging_preview_modes_and_bag_warning(tmp_path):
+    front = Image.new("RGB", (200, 300), (120, 40, 90))
+    side = Image.new("RGB", (60, 300), (60, 30, 70))
+    top = Image.new("RGB", (200, 60), (40, 40, 40))
+    r = pv.make_packaging_preview(front, side, 260, 380, 70, tmp_path / "box.png",
+                                  mode="box", top=top)
+    assert r["mode"] == "box" and r["warnings"] == [] and Path(r["path"]).exists()
+    with pytest.warns(UserWarning, match="bag mode has no top"):
+        rb = pv.make_packaging_preview(front, side, 260, 380, 70, tmp_path / "bag_warn.png",
+                                       mode="bag", top=top)
+    assert rb["warnings"] == [pv.BAG_TOP_WARNING]
+    rb2 = pv.make_packaging_preview(front, side, 260, 380, 70, tmp_path / "bag.png", mode="bag")
+    assert rb2["mode"] == "bag" and rb2["warnings"] == [] and Path(rb2["path"]).exists()
+    with pytest.raises(ValueError, match="box mode needs top"):
+        pv.make_packaging_preview(front, side, 260, 380, 70, tmp_path / "bad_box.png", mode="box")
+    with pytest.raises(ValueError, match="unknown packaging preview mode"):
+        pv.make_packaging_preview(front, side, 260, 380, 70, tmp_path / "bad.png", mode="tube")
+    # the bag is a different drawing from the box (open dark mouth, no lid)
+    im_box = Image.open(tmp_path / "box.png").convert("RGB")
+    im_bag = Image.open(tmp_path / "bag.png").convert("RGB")
+    assert im_box.tobytes() != im_bag.tobytes()
+    assert im_bag.size == (1200, 1100)
+    handles = im_bag.crop((0, 60, 1200, 260)).tobytes()
+    ink = sum(1 for i in range(0, len(handles), 3)
+              if abs(handles[i] - 238) + abs(handles[i + 1] - 240) + abs(handles[i + 2] - 243) > 30)
+    assert ink > 500                                   # handle loops rise above the bag
+    mouth = im_bag.crop((300, 260, 900, 340)).tobytes()
+    dark = sum(1 for i in range(0, len(mouth), 3) if max(mouth[i], mouth[i + 1], mouth[i + 2]) < 80)
+    assert dark > 2000                                 # open mouth shows a dark interior
+
+
+def test_bundled_font_aliases_and_pdf_embedding(tmp_path):
+    for alias in ("artistic", "formal", "playful"):
+        item = pr.clean_custom("custom_text", {"text": "Édition Lou", "font": alias})
+        assert item["font"] == alias
+    with pytest.raises(ValueError, match="font"):
+        pr.clean_custom("custom_text", {"text": "x", "font": "glitter"})
+    assert pr.clean_custom("custom_text", {"text": "x", "font": "/tmp/custom.ttf"})["font"] == "/tmp/custom.ttf"
+    font, path, miss = stk.font_for("Édition Lou", "artistic", True, 40)
+    assert Path(path).name == "GreatVibes-Regular.ttf" and not miss
+    sc = l2.Scene(600, 200, dpi=72)
+    sc.text(["Édition Lou"], (20, 20, 560, 120), kind="artistic", bold=True, align="center",
+            colour=(30, 30, 30))
+    pdf = tmp_path / "font.pdf"
+    l2.write_pdf([sc], pdf, cmyk=False)
+    data = Path(pdf).read_bytes()
+    assert b"/FontFile2" in data and b"GreatVibes-Regular" in data
 
 
 def test_make_cover_stub_pieces_custom_text_and_vector_pdf(tmp_path, monkeypatch):

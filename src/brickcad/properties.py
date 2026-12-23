@@ -22,7 +22,8 @@ Each scalar value is one line of text; an empty value clears the property. `PHOT
 cover in the role `PHOTOROLE` (`background` = page backdrop, `scene` = finished build in the model card);
 `BACKGROUND` is a generated theme, `photo:<name>` for a bundled CC0 photo, or `auto`; `PHOTOFILTER` is a
 filter for the photo. `CUSTOM_TEXT` and `CUSTOM_GRAPHIC` are repeatable: one line per message/graphic, in
-order. Their fields are key=value pairs (quoted text allowed).
+order. Their fields are key=value pairs (quoted text allowed); `font` accepts `sans`, `serif`, `mono`,
+the bundled `artistic`, `formal`, `playful` faces, or a `.ttf/.otf/.ttc` path.
 """
 from __future__ import annotations
 
@@ -59,6 +60,7 @@ FILTERS = ("auto", "soft", "blur", "dim", "duotone", "none", "vignette", "mild")
 WHERES = ("cover", "box", "both")
 PANELS = ("front", "side", "top", "back")
 ALIGNS = ("left", "center", "right")
+FONT_ALIASES = ("sans", "serif", "mono", "artistic", "formal", "playful")
 COLOUR_NAMES = ("title", "caption", "accent", "card", "badge_text", "trademark")
 BACKGROUND_WORDS = ("none", "scrim", "plate")
 
@@ -186,9 +188,14 @@ def clean_custom(kind: str, item):
     if kind == "custom_text":
         if "font" in item and item["font"] is not None:
             font = str(item["font"]).strip()
+            low = font.lower()
+            is_path = ("/" in font or "\\" in font or low.endswith((".ttf", ".otf", ".ttc")))
             if not font or "\n" in font or "\r" in font:
                 raise ValueError(f"{kind}: font must be a font name or path")
-            out["font"] = font
+            if not is_path and low not in FONT_ALIASES:
+                raise ValueError(f"{kind}: font {font!r} must be one of " + ", ".join(FONT_ALIASES) +
+                                 " or a .ttf/.otf/.ttc path")
+            out["font"] = low if low in FONT_ALIASES else font
         col = item.get("color", item.get("colour"))
         if col is not None:
             if not _is_colour(col):

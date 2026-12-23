@@ -122,7 +122,7 @@ area in detail:
 - **Looks.** Style measured against official sets of the same theme, roofs, streets, minifigures, stickers, mosaics.
 - **Teams.** Several agents can build one scene at the same time: one draws the plots, the others take a building each,
   and one brings them together.
-- **Output.** LDraw files for BrickLink Studio, LDCad or LeoCAD, HTML and PDF instructions with a LEGO-style manual cover showing the piece count (procedural or bundled CC0 photo backgrounds, a background tinted from the model's colours, or your own photo as backdrop or built-model scene), print-ready set box / gusseted paper-bag artwork (CMYK vector-text PDF, dieline PDF and SVG, 3-D preview, tiled A4 sheets), repeatable custom text/graphic overlays (`CUSTOM_TEXT`/`CUSTOM_GRAPHIC`), CMYK print PDFs of the manual, and a one-call `make_package()` ZIP with every file
+- **Output.** LDraw files for BrickLink Studio, LDCad or LeoCAD, HTML and PDF instructions with a LEGO-style manual cover showing the piece count (procedural or bundled CC0 photo backgrounds, a background tinted from the model's colours, or your own photo as backdrop or built-model scene), print-ready set box / gusseted paper-bag artwork (CMYK vector-text PDF, dieline PDF and SVG, 3-D preview, tiled A4 sheets), repeatable custom text/graphic overlays (`CUSTOM_TEXT`/`CUSTOM_GRAPHIC`, with bundled `artistic`/`formal`/`playful` fonts), CMYK print PDFs of the manual, and a one-call `make_package()` ZIP with every file
   (title, custom logo, intended age and set number from the model's design properties), BrickLink wanted lists, sticker
   sheets at true size.
 

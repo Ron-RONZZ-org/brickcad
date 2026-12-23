@@ -6217,7 +6217,7 @@ def sticker(on: str, text: str = "", face: str = "", size: list[float] | None = 
     from its edges). at: [right, up] LDU from the middle of the face's free area. turn: quarter turns
     anticlockwise as one looks at it (1: its top to the left - lettering up a tall narrow face).
     Colours: LDraw names ("Dark_Red", "Bright_Light_Orange") or "#RRGGBB". ink: the text's colour.
-    font: "sans", "serif", "mono" or a font file; align: left/center/right; vertical: one character under another
+    font: "sans", "serif", "mono", "artistic", "formal", "playful" or a font file; align: left/center/right; vertical: one character under another
     (columns right to left, as Chinese signs are); border: a colour, or [colour, width LDU]; padding: LDU kept
     clear round the text (default an eighth of the smaller side). fit (image): contain, cover or stretch.
     draw: shapes in LDU from the sticker's top left (x right, y down), in order, before the text -
@@ -10189,7 +10189,8 @@ def set_design_properties(title: str | None = None, logo: str | None = None,
     (theme name, `photo:<name>` or `auto`), `photo_role` (`background` or `scene`), `photo_filter`, and the
     repeatable custom overlays `custom_text` / `custom_graphic`: lists of dicts (or strings for text) with
     `text`/`path`, `where` (`cover`|`box`|`both`), `panel` (`front`|`side`|`top`|`back`), `x`, `y`, `align`,
-    `size`, `font`, `color`, `background` (scrim|plate|none|colour), `opacity`. Kept in the model file as
+    `size`, `font` (`sans`, `serif`, `mono`, `artistic`, `formal`, `playful`, or a .ttf/.otf/.ttc path),
+    `color`, `background` (scrim|plate|none|colour), `opacity`. Kept in the model file as
     0 !BRICKCAD comment lines and saved with it; one undo step. Empty string clears a property; an argument
     left out is unchanged; `[]` clears a custom list. With no arguments, lists the properties as they stand."""
     s = _sess()

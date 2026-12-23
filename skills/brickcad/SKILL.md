@@ -1295,8 +1295,9 @@ box_size=..., background=..., photo=..., photo_role=..., photo_filter=..., custo
 custom_graphic=[...])` (kept in the file as `0 !BRICKCAD
 TITLE|LOGO|AGE|SETNUM|PIECES|THEME|BOXSIZE|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER|CUSTOM_TEXT|CUSTOM_GRAPHIC`
 lines; `""` clears one, an omitted one is unchanged; `custom_text`/`custom_graphic` are repeatable lists
-with `where=cover|box|both`, optional `panel=front|side|top|back`, `x`, `y`, `align`, `size`, `font`,
-`color`, `background` (scrim/plate/none/#RRGGBB), `opacity`; `[]` clears a list). Piece count is computed
+with `where=cover|box|both`, optional `panel=front|side|top|back`, `x`, `y`, `align`, `size`, `font`
+(`sans`, `serif`, `mono`, bundled `artistic` (Great Vibes script), `formal` (Old Standard serif), `playful`
+(Lobster display), or a .ttf/.otf/.ttc path), `color`, `background` (scrim/plate/none/#RRGGBB), `opacity`; `[]` clears a list). Piece count is computed
 from the BOM by default (stickers printed by brickcad excluded) and shown on the manual cover and the box;
 `pieces=` overrides it, `pieces=""` hides it. `make_cover()` draws the cover alone (PNG + vector CMYK PDF) - A4 portrait at 300 DPI by default (`dpi=`, `page=`), the model
 on a cream card in a palette chosen for the background, the bundled brickcad wordmark or a custom

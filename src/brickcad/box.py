@@ -16,7 +16,7 @@ from . import photo as _photo
 from . import properties as _properties
 from . import stickers as _stk
 from .artkit import piece_count, read_image, resolve_asset, resolve_colour
-from .boxpreview import make_bag_preview, make_preview
+from .packagingpreview import make_packaging_preview
 from .sizing import box_size_mm, parse_size
 from .layout2d import Scene, mm_to_px, px_to_mm, write_pdf
 
@@ -429,17 +429,23 @@ def make_box(session, path=None, model=None, format: str = "box", size=None, dpi
     _dl.dieline_svg(net, dieline_svg_path, labels=labels)
 
     preview_path = None
+    preview_warnings = []
     if preview and "front" in scene_by_key:
         front_img = scene_by_key["front"].render_pillow()
         side_img = scene_by_key.get("side")
         side_img = side_img.render_pillow() if side_img else front_img
+        top_img = None
+        if fmt == "box":
+            top_scene = scene_by_key.get("top")
+            top_img = top_scene.render_pillow() if top_scene else None
+        hem_mm = next((f.h for f in net.faces if f.id.endswith("_hem")), None)
+        bottom_mm = next((f.h for f in net.faces if f.id.endswith("_bottom")), None)
         preview_path = out_path.parent / f"{art_stem}_preview.png"
-        if fmt == "bag":
-            make_bag_preview(front_img, side_img, W_mm, H_mm, D_mm, preview_path)
-        else:
-            top_img = scene_by_key.get("top")
-            top_img = top_img.render_pillow() if top_img else front_img
-            make_preview(front_img, side_img, top_img, W_mm, H_mm, D_mm, preview_path)
+        prev = make_packaging_preview(front_img, side_img, W_mm, H_mm, D_mm, preview_path,
+                                      mode=fmt, top=top_img, hem_mm=hem_mm, bottom_mm=bottom_mm,
+                                      palette=palette)
+        preview_path = Path(prev["path"])
+        preview_warnings = list(prev.get("warnings", []))
 
     tiles_path = None
     tile_info = None
@@ -457,7 +463,7 @@ def make_box(session, path=None, model=None, format: str = "box", size=None, dpi
 
     res = dict(path=str(net_png), format=fmt, size_mm=[W_mm, H_mm, D_mm], size_source=sizing["source"],
                clamped_by_model=sizing["clamped"], model_bbox_mm=sizing["model_bbox_mm"],
-               warnings=sizing["warnings"], fits_model=sizing["fits_model"], dpi=int(dpi),
+               warnings=list(sizing["warnings"]) + preview_warnings, fits_model=sizing["fits_model"], dpi=int(dpi),
                title=title_used, title_source=title_src, logo=str(logo_path), logo_source=logo_src,
                theme=theme_used or None, background=bg_theme if not background_is_photo else None,
                background_source="photo" if background_is_photo else "theme",
