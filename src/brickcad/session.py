@@ -584,13 +584,13 @@ class Session:
             from . import properties as _properties
             props_ = {}
             hdr_props, mdl.header = _properties.parse_lines(mdl.header)
-            props_.update(hdr_props)
+            props_ = _properties.merge_props(props_, hdr_props)
             for ref_ in mdl.refs:
                 if ref_.pre:
                     pre_props, ref_.pre = _properties.parse_lines(ref_.pre)
-                    props_.update(pre_props)
+                    props_ = _properties.merge_props(props_, pre_props)
             tail_props, mdl.tail = _properties.parse_lines(mdl.tail)
-            props_.update(tail_props)
+            props_ = _properties.merge_props(props_, tail_props)
             mdl.properties = props_
             mdl.nofile = nofile
             self.models[name] = mdl
@@ -720,14 +720,16 @@ class Session:
             from . import properties as _properties
             tail_props, keep = _properties.parse_lines(keep)
             if tail_props:
-                mdl.properties.update(tail_props)
+                mdl.properties = _properties.merge_props(mdl.properties, tail_props)
             mdl.tail = keep
         return mdl.poses
 
     def properties(self, model: str | None = None) -> dict:
         """The design-document properties of the model (title, logo, intended age, set number, photo,
-        background, photo role, photo filter): values from the `0 !BRICKCAD
-        TITLE|LOGO|AGE|SETNUM|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER` comment lines, empty fields left out."""
+        background, photo role, photo filter, pieces, theme, box size, and the repeatable custom text/graphics):
+        values from the `0 !BRICKCAD
+        TITLE|LOGO|AGE|SETNUM|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER|PIECES|THEME|BOXSIZE|CUSTOM_TEXT|CUSTOM_GRAPHIC`
+        comment lines, empty fields left out."""
         mdl = self.model(model)
         self._poses(mdl)
         return {k: v for k, v in getattr(mdl, "properties", {}).items() if v}
@@ -736,19 +738,27 @@ class Session:
 
     def set_properties(self, title=_UNSET, logo=_UNSET, intended_age=_UNSET, set_number=_UNSET,
                        photo=_UNSET, background=_UNSET, photo_role=_UNSET, photo_filter=_UNSET,
-                       model: str | None = None) -> dict:
+                       pieces=_UNSET, theme=_UNSET, box_size=_UNSET, custom_text=_UNSET,
+                       custom_graphic=_UNSET, model: str | None = None) -> dict:
         """Set design-document properties (one undo step): `title`, `logo`, `intended_age`, `set_number`,
-        `photo`, `background`, `photo_role` (background|scene), `photo_filter`. Strings are trimmed; `""`
-        clears a property, omitted fields are left as they are."""
+        `photo`, `background`, `photo_role` (background|scene), `photo_filter`, `pieces`, `theme`,
+        `box_size` (WxHxD mm or a 3-tuple), `custom_text`, `custom_graphic` (lists of overlay dicts; `[]`
+        clears, the list replaces the stored one). Strings are trimmed; `""` clears a property, omitted
+        fields are left as they are."""
         from . import properties as _properties
         mdl = self.model(model)
         self._poses(mdl)
         given = {}
         for field, value in (("title", title), ("logo", logo), ("intended_age", intended_age),
                              ("set_number", set_number), ("photo", photo), ("background", background),
-                             ("photo_role", photo_role), ("photo_filter", photo_filter)):
+                             ("photo_role", photo_role), ("photo_filter", photo_filter),
+                             ("pieces", pieces), ("theme", theme), ("box_size", box_size)):
             if value is not self._UNSET:
                 given[field] = _properties.clean(value, field)
+        for field, value in (("custom_text", custom_text), ("custom_graphic", custom_graphic)):
+            if value is not self._UNSET:
+                items = _properties.clean_custom_list(field, value)
+                given[field] = items or None
         now = getattr(mdl, "properties", None)
         if now is None:
             now = mdl.properties = {}
@@ -9207,7 +9217,7 @@ def animate_turn(session: Session, rid, about, angle, path, frames=24, model=Non
 
 def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0, pdf=True,
                  max_parts_per_step: int = 0, views=None, check_only: bool = False, models=None,
-                 cover: bool = True) -> dict:
+                 cover: bool = True, print_pdf: bool = True, cover_kwargs: dict | None = None) -> dict:
     """Step-by-step building instructions: one picture per step (new parts in full colour, earlier ones
     washed out, a parts callout with counts), submodels before the models that use them; HTML and PDF.
     A step whose new parts all go on underneath what is there is drawn from below. views: {page number (from 1)
@@ -9784,11 +9794,12 @@ def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0
     except Exception:
         sticker_pages = []
     # the cover: A4 portrait at 300 DPI, from the model's design properties (title, logo, age, set number)
-    cover_info, cover_file = None, None
+    cover_info, cover_file, cover_scene = None, None, None
     if cover:
         from .cover import make_cover as _make_cover
         cover_file = out / "cover.png"
-        cover_info = _make_cover(session, cover_file)
+        cover_info = _make_cover(session, cover_file, return_scene=print_pdf, **(cover_kwargs or {}))
+        cover_scene = cover_info.pop("_scene", None) if isinstance(cover_info, dict) else None
     html = ["<!doctype html><meta charset=utf-8><title>Instructions</title>",
             "<style>body{font:14px system-ui;margin:20px;background:#fff}img{max-width:100%;border:1px solid #ddd;margin:8px 0}</style>",
             f"<h1>{cover_info['title'] if cover_info else Path(session.main).stem}</h1><p>{len(pages)} steps</p>",
@@ -9830,6 +9841,8 @@ def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0
     res = dict(steps=len(pages), html=str(out / "index.html"))
     if cover_info:
         res["cover"] = str(cover_file)
+        if cover_info.get("pdf"):
+            res["cover_pdf"] = cover_info["pdf"]
     if sheet_ and sticker_pages:
         res["stickers"] = dict(n=len(sticker_pages[0]["kinds"]), copies=sheet_.get("copies"), sheet=sheet_.get("pdf"),
                                what="a page after the steps shows them numbered as the steps do; the sheet prints "
@@ -9875,6 +9888,41 @@ def instructions(session: Session, out_dir, size=(1000, 750), lat=30.0, lon=45.0
             ims.insert(0, cov.resize((tw, th), Image.LANCZOS))
         ims[0].save(out / "instructions.pdf", save_all=True, append_images=ims[1:], resolution=150)
         res["pdf"] = str(out / "instructions.pdf")
+        if print_pdf:
+            try:
+                from .layout2d import Scene as _Scene, mm_to_px as _mm_px, write_pdf as _write_pdf
+                pg_w, pg_h = _mm_px(297.0, 150), _mm_px(210.0, 150)
+                scenes_ = []
+                if cover_scene is not None:
+                    scenes_.append(cover_scene)
+                all_pages = pages + pose_pages + string_pages + sticker_pages
+                for i_, p_ in enumerate(all_pages):
+                    sc_ = _Scene(pg_w, pg_h, dpi=150, base=None)
+                    sc_.rect(0, 0, pg_w, pg_h, fill=(255, 255, 255))
+                    im_ = Image.open(out / p_["file"]).convert("RGB")
+                    max_w, max_h = pg_w - 80, pg_h - 140
+                    scale_ = min(max_w / max(im_.width, 1), max_h / max(im_.height, 1))
+                    iw, ih = max(1, int(im_.width * scale_)), max(1, int(im_.height * scale_))
+                    sc_.image(im_, (pg_w - iw) // 2, 64, iw, ih)
+                    if "step" in p_:
+                        lab_ = f"{Path(p_['model']).stem}  step {p_['step']}"
+                    elif "pose" in p_:
+                        lab_ = f"pose: {str(p_['pose']).replace('_', ' ')}"
+                    elif "lines" in p_:
+                        lab_ = "strings and belts"
+                    else:
+                        lab_ = "stickers"
+                    sc_.text([lab_], (40, 14, pg_w - 80, 32), kind="sans", bold=True, align="left",
+                             colour=(40, 40, 40), size=18)
+                    sc_.text([f"{i_ + 2} / {len(all_pages) + 1}"], (40, pg_h - 42, pg_w - 80, 28),
+                             kind="sans", bold=False, align="right", colour=(90, 90, 90), size=14)
+                    scenes_.append(sc_)
+                if scenes_:
+                    pp_ = out / "instructions_print.pdf"
+                    _write_pdf(scenes_, pp_, cmyk=True)
+                    res["pdf_print"] = str(pp_)
+            except Exception as e:
+                raise ValueError(f"could not write the print-ready instruction PDF: {e}") from e
     return res
 
 

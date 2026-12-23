@@ -111,7 +111,7 @@ about the model before it decides what to do next:
 | Was this part ever made in orange? | `colours` | in 85 sets |
 | Is it finished? | `review` | everything wrong or doubtful about the model, in one list |
 
-`brickcad mcp` starts the server, with 135 tools in all. The [capabilities](docs/reference/capabilities.md) page covers each
+`brickcad mcp` starts the server, with 137 tools in all. The [capabilities](docs/reference/capabilities.md) page covers each
 area in detail:
 
 - **Parts and joints.** The LDraw library (more than 24,000 parts), with studs, axles, pins, bars, clips, hinges and ball
@@ -122,7 +122,7 @@ area in detail:
 - **Looks.** Style measured against official sets of the same theme, roofs, streets, minifigures, stickers, mosaics.
 - **Teams.** Several agents can build one scene at the same time: one draws the plots, the others take a building each,
   and one brings them together.
-- **Output.** LDraw files for BrickLink Studio, LDCad or LeoCAD, HTML and PDF instructions with a LEGO-style box cover (procedural or bundled CC0 photo backgrounds, a background tinted from the model's colours, or your own photo as backdrop or built-model scene)
+- **Output.** LDraw files for BrickLink Studio, LDCad or LeoCAD, HTML and PDF instructions with a LEGO-style manual cover showing the piece count (procedural or bundled CC0 photo backgrounds, a background tinted from the model's colours, or your own photo as backdrop or built-model scene), print-ready set box / gusseted paper-bag artwork (CMYK vector-text PDF, dieline PDF and SVG, 3-D preview, tiled A4 sheets), repeatable custom text/graphic overlays (`CUSTOM_TEXT`/`CUSTOM_GRAPHIC`), CMYK print PDFs of the manual, and a one-call `make_package()` ZIP with every file
   (title, custom logo, intended age and set number from the model's design properties), BrickLink wanted lists, sticker
   sheets at true size.
 
