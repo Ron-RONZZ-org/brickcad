@@ -27,7 +27,7 @@ script's checks worked out, its calls' answers for when it is run again, and eac
 booklet check: `BRICKCAD_DISK_MEMO=0`, `BRICKCAD_REPLAY=0`, `BRICKCAD_MODEL_MEMO=0` turn each off). The tests that read the LDraw Official
 Model Repository (`corpus/omr`, fetched by `scripts/fetch_omr.py`, not in the repository) skip without it.
 
-CLI: `brickcad check|render|search|info|instructions|cover|studio|mcp|setup` (`view` is `studio`). Custom SVG logos on covers need `rsvg-convert` (`apt install librsvg2-bin`); PNG, JPEG and WebP logos and photos use Pillow alone. Cover photo filters use scikit-image (installed with the package). Cover backgrounds: `--background <theme|photo:<name>|auto>`, `--photo <file> --photo-role background|scene --photo-filter <mode> --focus auto|X Y`; bundled CC0 photos are in `src/brickcad/data/backgrounds/` with credits beside them.
+CLI: `brickcad check|render|search|info|instructions|cover|box|package|studio|mcp|setup` (`view` is `studio`). `box` writes set box or gusseted paper-bag print files (CMYK art PDF, dieline PDF/SVG, preview, optional tiled A4 PDF); `package` writes a full package folder and ZIP (`--format box|bag --tile a4 --size WxHxD`). Custom SVG logos on covers need `rsvg-convert` (`apt install librsvg2-bin`); PNG, JPEG and WebP logos and photos use Pillow alone. Cover photo filters use scikit-image (installed with the package). Cover backgrounds: `--background <theme|photo:<name>|auto>`, `--photo <file> --photo-role background|scene --photo-filter <mode> --focus auto|X Y`; bundled CC0 photos are in `src/brickcad/data/backgrounds/` with credits beside them.
 
 ## Connect Codex or Claude Code
 

@@ -6217,7 +6217,7 @@ def sticker(on: str, text: str = "", face: str = "", size: list[float] | None = 
     from its edges). at: [right, up] LDU from the middle of the face's free area. turn: quarter turns
     anticlockwise as one looks at it (1: its top to the left - lettering up a tall narrow face).
     Colours: LDraw names ("Dark_Red", "Bright_Light_Orange") or "#RRGGBB". ink: the text's colour.
-    font: "sans", "serif", "mono" or a font file; align: left/center/right; vertical: one character under another
+    font: "sans", "serif", "mono", "artistic", "formal", "playful" or a font file; align: left/center/right; vertical: one character under another
     (columns right to left, as Chinese signs are); border: a colour, or [colour, width LDU]; padding: LDU kept
     clear round the text (default an eighth of the smaller side). fit (image): contain, cover or stretch.
     draw: shapes in LDU from the sticker's top left (x right, y down), in order, before the text -
@@ -10176,21 +10176,29 @@ def set_design_properties(title: str | None = None, logo: str | None = None,
                           intended_age: str | None = None, set_number: str | None = None,
                           photo: str | None = None, background: str | None = None,
                           photo_role: str | None = None, photo_filter: str | None = None,
+                          pieces: str | int | None = None, theme: str | None = None,
+                          box_size: str | None = None,
+                          custom_text: list | None = None,
+                          custom_graphic: list | None = None,
                           model: str = "") -> str:
-    """Set the design-document properties used by the cover (make_cover, make_instructions): `title`, `logo`
-    (a PNG/JPEG/WebP/SVG file, relative to the model file or the output folder), `intended_age` ("8+"),
-    `set_number` ("10300"), `photo` (a PNG/JPEG/WebP photo, discovered beside the model file or the output
-    folder), `background` (a background theme name, `photo:<name>` for a bundled CC0 photo, or `auto` from the
-    model's part colours), `photo_role` (`background` = the photo fills the page, `scene` = the photo of the
-    finished build fills the model card) and `photo_filter` (`auto`, `soft`, `blur`, `dim`, `duotone`, `none`
-    for the background role; `none`, `vignette`, `mild`, `duotone` for the scene role). Kept in the model file
-    as 0 !BRICKCAD comment lines and saved with it; one undo step. Empty string clears a property; an argument
-    left out is unchanged. With no arguments, lists the properties as they stand."""
+    """Set the design-document properties used by covers and boxes (make_cover, make_box, make_instructions,
+    make_package): `title`, `logo` (a PNG/JPEG/WebP/SVG file, relative to the model file or the output
+    folder), `intended_age` ("8+"), `set_number` ("10300"), `pieces` (piece count shown; omitted computes it
+    from the BOM), `theme` (e.g. "CITY", printed beside the logo), `box_size` ("380x260x70" mm; omitted
+    derives it from the piece count and the model's bounding box), `photo` (a PNG/JPEG/WebP photo), `background`
+    (theme name, `photo:<name>` or `auto`), `photo_role` (`background` or `scene`), `photo_filter`, and the
+    repeatable custom overlays `custom_text` / `custom_graphic`: lists of dicts (or strings for text) with
+    `text`/`path`, `where` (`cover`|`box`|`both`), `panel` (`front`|`side`|`top`|`back`), `x`, `y`, `align`,
+    `size`, `font` (`sans`, `serif`, `mono`, `artistic`, `formal`, `playful`, or a .ttf/.otf/.ttc path),
+    `color`, `background` (scrim|plate|none|colour), `opacity`. Kept in the model file as
+    0 !BRICKCAD comment lines and saved with it; one undo step. Empty string clears a property; an argument
+    left out is unchanged; `[]` clears a custom list. With no arguments, lists the properties as they stand."""
     s = _sess()
     kw = {}
     for k, v in (("title", title), ("logo", logo), ("intended_age", intended_age), ("set_number", set_number),
                  ("photo", photo), ("background", background), ("photo_role", photo_role),
-                 ("photo_filter", photo_filter)):
+                 ("photo_filter", photo_filter), ("pieces", pieces), ("theme", theme),
+                 ("box_size", box_size), ("custom_text", custom_text), ("custom_graphic", custom_graphic)):
         if v is not None:
             kw[k] = v
     if not kw:
@@ -10202,9 +10210,12 @@ def set_design_properties(title: str | None = None, logo: str | None = None,
 def make_cover(out_path: str = "", name: str = "cover", dpi: int = 300, page: str = "a4",
                title: str | None = None, logo: str | None = None,
                intended_age: str | None = None, set_number: str | None = None,
-               background: str | None = None, photo: str | None = None,
+               pieces: str | int | None = None, background: str | None = None,
+               photo: str | None = None,
                photo_role: str | None = None, photo_filter: str | None = None,
                focus: list[float] | str | None = None,
+               custom_text: list | None = None, custom_graphic: list | None = None,
+               pdf: bool = True,
                lat: float = 30.0, lon: float = 45.0, model: str = "") -> str:
     """Draw a LEGO-style box cover as a PNG (A4 portrait, 300 DPI by default): the model rendered on a cream
     card, with the title, a custom logo (or the brickcad wordmark), an age badge and a set-number badge, in a
@@ -10229,9 +10240,82 @@ def make_cover(out_path: str = "", name: str = "cover", dpi: int = 300, page: st
         p = _out_dir() / (name if str(name).lower().endswith(".png") else f"{name}.png")
     from .cover import make_cover as _cover
     return _j(_cover(s, p, model=model or None, title=title, logo=logo, intended_age=intended_age,
-                     set_number=set_number, dpi=int(dpi), page=page, lat=lat, lon=lon,
+                     set_number=set_number, pieces=pieces, dpi=int(dpi), page=page, lat=lat, lon=lon,
                      background=background, photo=photo, photo_role=photo_role,
-                     photo_filter=photo_filter, focus=focus))
+                     photo_filter=photo_filter, focus=focus, custom_text=custom_text,
+                     custom_graphic=custom_graphic, pdf=pdf))
+
+
+@mcp.tool()
+def make_box(out_path: str = "", name: str = "box", format: str = "box", size: str | None = None,
+             dpi: int = 300, title: str | None = None, logo: str | None = None,
+             intended_age: str | None = None, set_number: str | None = None, theme: str | None = None,
+             pieces: str | int | None = None, background: str | None = None,
+             photo: str | None = None, photo_role: str | None = None, photo_filter: str | None = None,
+             focus: list[float] | str | None = None, custom_text: list | None = None,
+             custom_graphic: list | None = None, preview: bool = True,
+             tile: str | None = None, tile_margin_mm: float = 10.0,
+             tile_overlap_mm: float = 15.0, pack_factor: float = 1.5,
+             lat: float = 30.0, lon: float = 45.0, model: str = "") -> str:
+    """Draw a LEGO-style set box or gusseted paper bag: the net PNG, a vector CMYK artwork PDF, a vector
+    cut/fold dieline (PDF + SVG), a 3-D preview and optionally tiled A4 sheets for a home printer.
+
+    format: `box` (straight tuck-end carton) or `bag` (gusseted paper bag, folded and glued from one sheet).
+    size: `WxHxD` in mm, `small|medium|large|xl`, or omitted (piece-count tiers, clamped by the model's
+    bounding box volume and dimensions). `pieces` overrides the computed count. Front layout follows a set
+    box: logo and theme top-left, age and set number mid-left, title and piece count bottom-left.
+    `background`, `photo`, `photo_role`, `photo_filter`, `focus`, `title`, `logo`, `intended_age`,
+    `set_number`, `theme`, `custom_text`, `custom_graphic` work as in make_cover (custom `where=box` items).
+    `tile="a4"` (or `"letter"`, `"a3"`, `"WxH"`) writes a multi-page true-size PDF that packs whole panels
+    per page, splitting a face only when it is too big and adding glue-fold tabs along split seams.
+    Returns the paths, box dimensions/source, warnings, piece count and palette."""
+    s = _sess()
+    if out_path:
+        p = Path(out_path).expanduser()
+        if not p.is_absolute():
+            p = _out_dir() / p
+    else:
+        nm = name if str(name).lower().endswith(".png") else f"{name}.png"
+        p = _out_dir() / nm
+    from .box import make_box as _box
+    return _j(_box(s, p, model=model or None, format=format, size=size, dpi=int(dpi), title=title,
+                   logo=logo, intended_age=intended_age, set_number=set_number, theme=theme,
+                   pieces=pieces, background=background, photo=photo, photo_role=photo_role,
+                   photo_filter=photo_filter, focus=focus, custom_text=custom_text,
+                   custom_graphic=custom_graphic, preview=preview, tile=tile,
+                   tile_margin_mm=tile_margin_mm, tile_overlap_mm=tile_overlap_mm,
+                   pack_factor=pack_factor, lat=lat, lon=lon))
+
+
+@mcp.tool()
+def make_package(name: str = "", out_dir: str = "", zip: bool = True, format: str = "box",
+                 tile: str | None = None, dpi: int = 300, box_size: str | None = None,
+                 title: str | None = None, logo: str | None = None, intended_age: str | None = None,
+                 set_number: str | None = None, theme: str | None = None,
+                 pieces: str | int | None = None, background: str | None = None,
+                 photo: str | None = None, photo_role: str | None = None, photo_filter: str | None = None,
+                 focus: list[float] | str | None = None, custom_text: list | None = None,
+                 custom_graphic: list | None = None, preview: bool = True,
+                 model: str = "") -> str:
+    """Package a model: `<name>.mpd`, render, manual cover (PNG + vector PDF), instructions (HTML, PDF and
+    print-ready CMYK PDF), box or bag artwork (CMYK art PDF, dieline PDF/SVG, net PNG, 3-D preview, optional
+    tiled A4 print PDF), parts CSV, BrickLink wanted list, sticker sheet PDF, README and a ZIP of the folder.
+    Writes to `out_dir` (default the output folder) or `out_dir/<name>`. format: `box` or `bag`. Returns the
+    manifest of files, box dimensions, piece count and warnings."""
+    s = _sess()
+    from . import package as _pkg
+    base = Path(out_dir).expanduser() if out_dir else _out_dir()
+    if not base.is_absolute():
+        base = _out_dir() / base
+    nm = name or (Path(str(s.path)).stem if getattr(s, "path", None) else Path(str(s.main)).stem)
+    res = _pkg.make_package(s, out_dir=str(base), name=nm, zip=bool(zip), box_format=format,
+                            tile=tile, dpi=int(dpi), size=box_size, title=title, logo=logo,
+                            intended_age=intended_age, set_number=set_number, theme=theme,
+                            pieces=pieces, background=background, photo=photo,
+                            photo_role=photo_role, photo_filter=photo_filter, focus=focus,
+                            custom_text=custom_text, custom_graphic=custom_graphic,
+                            preview=preview, model=model or None)
+    return _j(res)
 
 
 @mcp.tool()

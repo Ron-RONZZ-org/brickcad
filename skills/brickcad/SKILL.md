@@ -1285,11 +1285,21 @@ differentials and gear trains are all solved the same way.
 `save_model(path)` (MPD; ids are kept; unknown lines preserved; a name alone goes into the folder you work in,
 your project's - where the person looks for it; save as the build goes, after each stage: a model only in the
 session is lost if the server stops), `bom(export="csv"|"bricklink")`,
-`make_instructions()` (HTML + PDF, the cover as its first page). Set the cover details on the model as
-design properties with `set_design_properties(title=..., logo=..., intended_age="8+", set_number="10300",
-background=..., photo=..., photo_role=..., photo_filter=...)` (kept in the file as `0 !BRICKCAD
-TITLE|LOGO|AGE|SETNUM|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER` lines; `""` clears one, an omitted one is
-unchanged); `make_cover()` draws the cover alone - A4 portrait at 300 DPI by default (`dpi=`, `page=`), the model
+`make_instructions()` (HTML + PDF, the cover as its first page, and a CMYK `instructions_print.pdf` with
+the vector cover), `make_box()` (LEGO-style set box `format="box"` or gusseted paper bag `format="bag"`:
+CMYK vector-text art PDF, vector dieline PDF/SVG, net PNG, 3-D preview, optional `tile="a4"`), and
+`make_package()` (the whole deliverable folder and ZIP: model, render, manual cover, instructions, box/bag,
+parts CSV, BrickLink list, sticker sheet, README). Set the design details on the model as design properties
+with `set_design_properties(title=..., logo=..., intended_age="8+", set_number="10300", pieces=..., theme=...,
+box_size=..., background=..., photo=..., photo_role=..., photo_filter=..., custom_text=[...],
+custom_graphic=[...])` (kept in the file as `0 !BRICKCAD
+TITLE|LOGO|AGE|SETNUM|PIECES|THEME|BOXSIZE|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER|CUSTOM_TEXT|CUSTOM_GRAPHIC`
+lines; `""` clears one, an omitted one is unchanged; `custom_text`/`custom_graphic` are repeatable lists
+with `where=cover|box|both`, optional `panel=front|side|top|back`, `x`, `y`, `align`, `size`, `font`
+(`sans`, `serif`, `mono`, bundled `artistic` (Great Vibes script), `formal` (Old Standard serif), `playful`
+(Lobster display), or a .ttf/.otf/.ttc path), `color`, `background` (scrim/plate/none/#RRGGBB), `opacity`; `[]` clears a list). Piece count is computed
+from the BOM by default (stickers printed by brickcad excluded) and shown on the manual cover and the box;
+`pieces=` overrides it, `pieces=""` hides it. `make_cover()` draws the cover alone (PNG + vector CMYK PDF) - A4 portrait at 300 DPI by default (`dpi=`, `page=`), the model
 on a cream card in a palette chosen for the background, the bundled brickcad wordmark or a custom
 PNG/JPEG/WebP/SVG logo (relative logo/photo paths resolve beside the model file or in the output folder), the
 title falling back to the model name, and age/set-number badges only where set (`title=`, `logo=`,

@@ -379,12 +379,13 @@ class Renderer:
     @_current
     def render(self, instances, scope, path=None, size=(800, 600), view: View | None = None,
                highlight: set | None = None, background=(1, 1, 1), bbox=None, edges=True, others: str = "fade",
-               ambient: float = 0.42, glass: bool = False):
+               ambient: float = 0.42, glass: bool = False, alpha: bool = False):
         """instances: list of Instance (world). highlight: indices drawn solid; others faded.
         ambient: how bright a face turned away from the light is (0.42: strong shading, white reads as grey
         in shadow; 0.62: white stays white). glass: transparent colours are drawn see-through, after everything
         else (off: they are drawn solid - what the booklet comparison was calibrated on).
-        Returns a PIL image (and writes `path` if given)."""
+        alpha: a transparent RGBA image with the background cleared (for compositing a hero render on
+        artwork); the background colour is ignored. Returns a PIL image (and writes `path` if given)."""
         from PIL import Image
         view = view or View()
         W, H = size
@@ -392,7 +393,10 @@ class Renderer:
                                    depth_attachment=self.ctx.depth_renderbuffer((W, H), samples=4))
         out_fbo = self.ctx.framebuffer(color_attachments=[self.ctx.renderbuffer((W, H), 4)])
         fbo.use()
-        fbo.clear(*background, 1.0)
+        if alpha:
+            fbo.clear(0.0, 0.0, 0.0, 0.0)
+        else:
+            fbo.clear(*background, 1.0)
         self.ctx.enable(self.ctx.DEPTH_TEST)
         self.ctx.disable(self.ctx.CULL_FACE)
         # bounds
@@ -405,7 +409,10 @@ class Renderer:
             c = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
             pts.append(c @ ins.m[:3, :3].T + ins.m[:3, 3])
         if not pts:
-            img = Image.new("RGB", size, tuple(int(255 * b) for b in background))
+            if alpha:
+                img = Image.new("RGBA", size, (0, 0, 0, 0))
+            else:
+                img = Image.new("RGB", size, tuple(int(255 * b) for b in background))
             if path:
                 img.save(path)
             return img
@@ -558,8 +565,8 @@ class Renderer:
             for a in f_.color_attachments:
                 a.release()
             f_.release()
-        data = out_fbo.read(components=3)
-        img = Image.frombytes("RGB", (W, H), data).transpose(Image.FLIP_TOP_BOTTOM)
+        data = out_fbo.read(components=4 if alpha else 3)
+        img = Image.frombytes("RGBA" if alpha else "RGB", (W, H), data).transpose(Image.FLIP_TOP_BOTTOM)
         for a in fbo.color_attachments:
             a.release()
         fbo.depth_attachment.release()

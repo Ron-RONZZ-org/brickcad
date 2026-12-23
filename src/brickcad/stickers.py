@@ -670,8 +670,15 @@ def overhang(face: dict, size, at=None, turn: int = 0) -> dict:
 
 # ---------------------------------------------------------------- fonts
 
+_FONT_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "fonts")
+
 _FONTS = {
     # kind -> [(path, index for bold, index for regular)], tried in order; the CJK lists hold Chinese and Japanese
+    "artistic": [(os.path.join(_FONT_DATA, "GreatVibes-Regular.ttf"), 0, 0)],
+    "formal": [(os.path.join(_FONT_DATA, "OldStandard-Bold.ttf"), 0, None),
+               (os.path.join(_FONT_DATA, "OldStandard-Regular.ttf"), None, 0),
+               (os.path.join(_FONT_DATA, "OldStandard-Italic.ttf"), 0, 0)],
+    "playful": [(os.path.join(_FONT_DATA, "Lobster-Regular.ttf"), 0, 0)],
     "sans": [("/System/Library/Fonts/Helvetica.ttc", 1, 0), ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 0, None),
              ("/System/Library/Fonts/Supplemental/Arial.ttf", None, 0),
              ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 0, None),
@@ -793,8 +800,9 @@ def _font_at(text: str, kind: str, bold: bool, px: int):
 
 def font_for(text: str, kind: str = "sans", bold: bool = True, size: int = 64):
     """(an ImageFont at `size` px that has every character of `text`, its file, the characters no font found has).
-    kind: sans, serif, mono, or the path of a .ttf/.otf/.ttc file. Chinese, Japanese and Korean text takes a font
-    that has it (Hiragino Sans GB, Heiti or Songti on a Mac; Noto CJK or WenQuanYi on Linux - `fonts-noto-cjk`)."""
+    kind: sans, serif, mono, artistic (Great Vibes script), formal (Old Standard serif), playful (Lobster
+    display), or the path of a .ttf/.otf/.ttc file. Chinese, Japanese and Korean text takes a font that has it
+    (Hiragino Sans GB, Heiti or Songti on a Mac; Noto CJK or WenQuanYi on Linux - `fonts-noto-cjk`)."""
     from PIL import ImageFont
     kind = (kind or "sans").strip()
     cands: list = []

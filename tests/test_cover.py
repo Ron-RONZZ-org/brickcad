@@ -180,3 +180,36 @@ def test_cover_mcp_tools(tmp_path, monkeypatch):
     assert cov["title_source"] == "property" and cov["logo_source"] == "brand"
     e = json.loads(m.make_cover(dpi=48, logo="missing-logo.png"))
     assert "no logo file" in e["error"]
+
+
+def test_pieces_theme_box_size_and_custom_overlays_roundtrip(sess, tmp_path):
+    r = sess.set_properties(pieces=1132, theme="CITY", box_size=(380, 260, 70),
+                            custom_text=[dict(text="Special Edition for Lou", where="both", x=0.06, y=0.84),
+                                         dict(text="Limited to 50", where="box", panel="side")],
+                            custom_graphic=[dict(path="badge.png", where="box")])
+    assert r["properties"]["pieces"] == "1132" and r["properties"]["theme"] == "CITY"
+    assert r["properties"]["box_size"] == "380x260x70"
+    assert [c["text"] for c in r["properties"]["custom_text"]] == ["Special Edition for Lou", "Limited to 50"]
+    assert r["changed"] == ["box_size", "custom_graphic", "custom_text", "pieces", "theme"]
+    p = tmp_path / "m2.mpd"
+    sess.save(p)
+    txt = p.read_text()
+    assert "0 !BRICKCAD PIECES 1132" in txt and "0 !BRICKCAD THEME CITY" in txt
+    assert "0 !BRICKCAD BOXSIZE 380x260x70" in txt
+    assert txt.count("0 !BRICKCAD CUSTOM_TEXT ") == 2 and txt.count("0 !BRICKCAD CUSTOM_GRAPHIC ") == 1
+    s2 = Session.open(p, lib=sess.lib, analyzer=sess.an)
+    assert s2.properties() == r["properties"]
+    # a list replaces the stored one; [] clears it
+    r2 = s2.set_properties(custom_text=[dict(text="Another", where="cover")])
+    assert [c["text"] for c in r2["properties"]["custom_text"]] == ["Another"]
+    r3 = s2.set_properties(custom_text=[])
+    assert "custom_text" not in r3["properties"] and "custom_graphic" in r3["properties"]
+    with pytest.raises(ValueError, match="where"):
+        s2.set_properties(custom_text=[dict(text="x", where="nowhere")])
+    # the cover shows the computed piece count (stickers printed by brickcad are not pieces)
+    s2.set_properties(pieces="")
+    c = make_cover(s2, tmp_path / "withpieces.png", dpi=36)
+    assert c["pieces"] == 2 and c["pieces_source"] == "computed"
+    c2 = make_cover(s2, tmp_path / "overridden.png", dpi=36, pieces=42)
+    assert c2["pieces"] == 42 and c2["pieces_source"] == "argument"
+    assert Path(c2["pdf"]).exists()

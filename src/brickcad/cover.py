@@ -1,24 +1,26 @@
-"""LEGO-style box covers for a finished model: title, custom logo, intended age and set number.
+"""LEGO-style box covers for a finished model: title, custom logo, intended age, set number and piece count.
 
 The details come from the model's design-document properties (`0 !BRICKCAD
-TITLE|LOGO|AGE|SETNUM|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER` lines, managed with Session.properties /
-set_properties); anything omitted falls back to the model's name (title), the bundled brickcad wordmark
-(logo) or the brand navy background. The page background is a generated theme (backgrounds.THEMES), a
-bundled CC0 photo theme (`photo:<name>`), a gradient tinted from the model's part colours (`auto`), or a
-photo (`PHOTO`) in one of two roles: `background` (the photo fills the page behind the layout, optionally
-simplified by a filter) or `scene` (a photo of the finished build in its real setting replaces the rendered
-model in the card). An A4 portrait page at 300 DPI is drawn in the theme's palette, with the model on a
-cream card and the age and set-number badges below it. Logos and photos are PNG, JPEG or WebP (Pillow) or
-SVG (rasterised with rsvg-convert).
+TITLE|LOGO|AGE|SETNUM|PIECES|PHOTO|BACKGROUND|PHOTOROLE|PHOTOFILTER|CUSTOM_TEXT|CUSTOM_GRAPHIC` lines,
+managed with Session.properties / set_properties); anything omitted falls back to the model's name
+(title), the bundled brickcad wordmark (logo) or the brand navy background. The page background is a
+generated theme (backgrounds.THEMES), a bundled CC0 photo theme (`photo:<name>`), a gradient tinted from
+the model's part colours (`auto`), or a photo (`PHOTO`) in one of two roles: `background` (the photo fills
+the page behind the layout, optionally simplified by a filter) or `scene` (a photo of the finished build in
+its real setting replaces the rendered model in the card). An A4 portrait page at 300 DPI is drawn in the
+theme's palette, with the model on a cream card and the age, set-number and piece-count information below
+it. Logos and photos are PNG, JPEG or WebP (Pillow) or SVG (rasterised with rsvg-convert).
+
+A vector CMYK PDF of the same cover is written alongside the PNG (`cover.pdf`) when `pdf=True`.
 """
 from __future__ import annotations
 
-import io
-import shutil
-import subprocess
 from pathlib import Path
 
-from . import stickers as _stk
+from . import overlays as _ov
+from .artkit import (fit_contain as _fit_contain, piece_count, read_image as _read_logo_art,
+                     resolve_asset)
+from .layout2d import Scene, write_pdf
 
 BASE_W, BASE_H = 2480, 3508                 # A4 at 300 DPI
 PAGE_MM = {"a4": (210.0, 297.0), "a5": (148.0, 210.0), "letter": (215.9, 279.4)}
@@ -81,91 +83,16 @@ def _title_lines(text: str, max_lines: int = 3) -> list[str]:
 
 
 def _asset_bases(session, out_path: Path) -> list[Path]:
-    bases = []
-    for p in (getattr(session, "source", None), getattr(session, "path", None)):
-        if p:
-            try:
-                bases.append(Path(p).resolve().parent)
-            except OSError:
-                pass
-    for d in getattr(session, "dirs", None) or []:
-        try:
-            bases.append(Path(d).resolve())
-        except OSError:
-            pass
-    if out_path is not None:
-        try:
-            bases.append(out_path.resolve().parent)
-        except OSError:
-            pass
-    bases.append(Path.cwd())
-    seen, out = set(), []
-    for b in bases:
-        if str(b) not in seen:
-            seen.add(str(b))
-            out.append(b)
-    return out
+    from .artkit import asset_bases
+    return asset_bases(session, out_path)
 
 
 def _resolve_asset(session, value: str, out_path: Path, what: str = "logo") -> Path:
-    p = Path(str(value)).expanduser()
-    if p.is_absolute():
-        if p.is_file():
-            return p
-        raise FileNotFoundError(f"no {what} file {p}")
-    tried = []
-    for base in _asset_bases(session, out_path):
-        cand = (base / p)
-        tried.append(str(cand))
-        if cand.is_file():
-            return cand.resolve()
-    raise FileNotFoundError(f"no {what} file {value!r}; looked in: " + ", ".join(tried[:6]))
-
-
-def _fit_contain(im, max_w: int, max_h: int):
-    from PIL import Image
-    if max_w < 1 or max_h < 1:
-        raise ValueError("logo box is too small")
-    scale = min(max_w / max(im.width, 1), max_h / max(im.height, 1))
-    if abs(scale - 1.0) < 1e-6:
-        return im
-    w = max(1, round(im.width * scale))
-    h = max(1, round(im.height * scale))
-    return im.resize((w, h), Image.LANCZOS)
+    return resolve_asset(session, value, out_path, what)
 
 
 def _read_logo(path: Path, max_w: int, max_h: int):
-    """Load a logo as RGBA at most max_w x max_h, preserving aspect: SVG via rsvg-convert, else Pillow."""
-    from PIL import Image
-    suffix = path.suffix.lower()
-    if suffix in (".svg", ".svgz"):
-        exe = shutil.which("rsvg-convert")
-        if not exe:
-            raise ValueError(f"an SVG logo ({path}) needs rsvg-convert (librsvg2-bin) on the PATH; "
-                             f"save the logo as PNG, JPEG or WebP instead")
-        try:
-            r = subprocess.run([exe, "-f", "png", "-w", str(int(max_w)), "-h", str(int(max_h)), "-a", str(path)],
-                               capture_output=True, timeout=60)
-        except (OSError, subprocess.SubprocessError) as e:
-            raise ValueError(f"could not run rsvg-convert for {path}: {e}") from e
-        if r.returncode != 0 or not r.stdout:
-            err = r.stderr.decode("utf-8", "replace").strip()[:300]
-            raise ValueError(f"could not render SVG logo {path}: {err or 'rsvg-convert produced no image'}")
-        try:
-            im = Image.open(io.BytesIO(r.stdout)).convert("RGBA")
-            im.load()
-        except (OSError, ValueError) as e:
-            raise ValueError(f"rsvg-convert did not produce a readable PNG for {path}: {e}") from e
-        return _fit_contain(im, max_w, max_h)
-    if not path.is_file():
-        raise FileNotFoundError(f"no logo file {path}")
-    try:
-        src = Image.open(path)
-        src.load()
-        im = src.convert("RGBA")
-    except (OSError, ValueError) as e:
-        raise ValueError(f"logo {path}: not a picture Pillow can read ({e}); use PNG, JPEG, WebP or SVG") from e
-    return _fit_contain(im, max_w, max_h)
+    return _read_logo_art(path, max_w, max_h, "logo")
 
 
 def _render_hero(session, model, size, lat, lon):
@@ -192,6 +119,7 @@ def _render_hero(session, model, size, lat, lon):
 
 
 def _pill_width(draw, text: str, s: float, max_w: int) -> int:
+    from . import stickers as _stk
     px = max(10, int(round(170 * s)))
     font, _, _ = _stk.font_for(text, "sans", True, px)
     b = draw.textbbox((0, 0), text, font=font)
@@ -202,20 +130,24 @@ def _pill_width(draw, text: str, s: float, max_w: int) -> int:
 
 def make_cover(session, path=None, model=None, title=None, logo=None, intended_age=None, set_number=None,
                dpi: int = 300, page="a4", lat: float = 30.0, lon: float = 45.0,
-               background=None, photo=None, photo_role=None, photo_filter=None, focus=None) -> dict:
+               background=None, photo=None, photo_role=None, photo_filter=None, focus=None,
+               pieces=None, custom_text=None, custom_graphic=None, pdf=True, icc_profile=None,
+               return_scene: bool = False) -> dict:
     """Draw the cover for a model: A4 portrait at 300 DPI by default (page/dpi configurable).
 
-    title/logo/intended_age/set_number override the model's design-document properties (`0 !BRICKCAD
-    TITLE|LOGO|AGE|SETNUM`); omitted (None) uses the property. An empty string hides the field (title
-    falls back to the model name, logo to the bundled brickcad wordmark). `background` overrides the
-    `BACKGROUND` property: a theme name (backgrounds.THEMES), `photo:<name>` (bundled CC0 photo) or
-    `auto` (gradient tinted from the model's part colours). `photo` overrides `PHOTO` and is used by
-    `photo_role` (`background`: the page backdrop, or `scene`: the finished build in the model card),
-    filtered by `photo_filter` (background default `auto`, scene default `none`). `focus` picks the
-    crop anchor: None (centre), `'auto'` or an (x, y) pair in 0..1. `path` is the PNG written.
+    title/logo/intended_age/set_number/pieces override the model's design-document properties (`0 !BRICKCAD
+    TITLE|LOGO|AGE|SETNUM|PIECES`); omitted (None) uses the property. An empty string hides the field (title
+    falls back to the model name, logo to the bundled brickcad wordmark; pieces hides the count).
+    `background` overrides the `BACKGROUND` property: a theme name (backgrounds.THEMES), `photo:<name>`
+    (bundled CC0 photo) or `auto` (gradient tinted from the model's part colours). `photo` overrides `PHOTO`
+    and is used by `photo_role` (`background`: the page backdrop, or `scene`: the finished build in the
+    model card), filtered by `photo_filter` (background default `auto`, scene default `none`). `focus` picks
+    the crop anchor: None (centre), `'auto'` or an (x, y) pair in 0..1. `custom_text`/`custom_graphic` are
+    lists of overlay dicts (or strings for text), overriding the stored `CUSTOM_TEXT`/`CUSTOM_GRAPHIC`.
+    `path` is the PNG written; a vector CMYK PDF is written beside it when `pdf=True`.
     """
     from PIL import Image, ImageDraw, ImageFilter
-    from . import backgrounds as _bg, photo as _photo
+    from . import backgrounds as _bg, photo as _photo, stickers as _stk
     out_path = Path(path) if path is not None else Path("cover.png")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     W, H = _page_px(page, dpi)
@@ -245,6 +177,7 @@ def make_cover(session, path=None, model=None, title=None, logo=None, intended_a
     age_used = str(a_raw).strip() if a_raw is not None else ""
     n_raw = set_number if set_number is not None else props.get("set_number")
     set_used = str(n_raw).strip() if n_raw is not None else ""
+    pieces_n, pieces_src = piece_count(session, model, override=pieces, props=props)
 
     # layout geometry (also the boxes the readability veils are measured in)
     x0 = int(round(160 * s))
@@ -264,8 +197,6 @@ def make_cover(session, path=None, model=None, title=None, logo=None, intended_a
     badge_top = H - int(round(620 * s))
     badge_h = int(round(190 * s))
     cap_y = badge_top - int(round(66 * s))
-    footer_y = H - int(round(230 * s))
-    footer_h = int(round(64 * s))
 
     # background source: a photo (PHOTO / photo=) or a generated/bundled theme (BACKGROUND / background=)
     photo_raw = None
@@ -307,11 +238,12 @@ def make_cover(session, path=None, model=None, title=None, logo=None, intended_a
             auto_info = info
         source = "theme"
 
+    caption_text = "BUILDING INSTRUCTIONS" + (f"  \u00b7  {pieces_n:,} PIECES" if pieces_n is not None else "")
+
     # readability: veil any text band whose background cannot carry its colour
     bands = [
         {"name": "title", "box": (x0, t_top, x1, t_top + t_h), "fg": palette.title, "target": 4.5},
         {"name": "caption", "box": (x0, cap_top, x1, cap_top + cap_h), "fg": palette.caption, "target": 4.5},
-        {"name": "trademark", "box": (x0, footer_y, x1, footer_y + footer_h), "fg": palette.trademark, "target": 4.5},
     ]
     if age_used:
         bands.append({"name": "ages_label", "fg": palette.caption, "target": 4.5,
@@ -326,26 +258,15 @@ def make_cover(session, path=None, model=None, title=None, logo=None, intended_a
     draw = ImageDraw.Draw(base)
 
     # logo: bundled wordmark framed like a plate; a custom logo composited as it is
-    logo = _read_logo(logo_path, logo_box_w, logo_box_h)
-    lx = int(round((W - logo.width) / 2))
-    ly = logo_top + (logo_box_h - logo.height) // 2
+    logo_im = _read_logo(logo_path, logo_box_w, logo_box_h)
+    lx = int(round((W - logo_im.width) / 2))
+    ly = logo_top + (logo_box_h - logo_im.height) // 2
     if logo_src == "brand":
-        mask = Image.new("L", logo.size, 0)
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, logo.width - 1, logo.height - 1],
+        mask = Image.new("L", logo_im.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, logo_im.width - 1, logo_im.height - 1],
                                                radius=max(1, int(round(36 * s))), fill=255)
-        logo.putalpha(mask)
-    base.alpha_composite(logo, (lx, ly))
-    if logo_src == "brand":
-        draw.rounded_rectangle([lx, ly, lx + logo.width - 1, ly + logo.height - 1],
-                               radius=max(1, int(round(36 * s))),
-                               outline=col(palette.accent), width=max(2, int(round(8 * s))))
-
-    # title and the small caption under it
-    lines = _title_lines(title_used)
-    _stk._fit_text(draw, lines, (x0, t_top, x1 - x0, t_h), "sans", True, "center", col(palette.title),
-                   False, 1.0, spacing=0.04)
-    _stk._fit_text(draw, ["BUILDING INSTRUCTIONS"], (x0, cap_top, x1 - x0, cap_h),
-                   "sans", True, "center", col(palette.caption), False, 1.0, spacing=0.0)
+        logo_im.putalpha(mask)
+    base.alpha_composite(logo_im, (lx, ly))
 
     # the model (or the scene photo) on a cream card with a frame
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -360,38 +281,67 @@ def make_cover(session, path=None, model=None, title=None, logo=None, intended_a
         hero = _render_hero(session, model, (rw, rh), float(lat), float(lon))
         base.paste(hero, (x0 + pad, c_top + pad))
     draw = ImageDraw.Draw(base)
-    draw.rounded_rectangle([x0, c_top, x1, c_bot], radius=c_rad, outline=col(palette.accent),
-                           width=max(2, int(round(10 * s))))
+
+    # custom graphics are raster and baked into the base; custom text is drawn as scene vector ops
+    txt_items = _ov.select(props, "cover", "text", custom_text)
+    gfx_items = _ov.select(props, "cover", "graphic", custom_graphic)
+    gfx_placed = []
+    for it in gfx_items:
+        base, info_g = _ov.paste_graphic_pillow(base, it, session, p, "graphic")
+        gfx_placed.append(info_g)
+    base = base.convert("RGB")
+
+    scene = Scene(W, H, dpi=int(dpi), base=base)
+
+    # logo plate border (brand wordmark only)
+    if logo_src == "brand":
+        scene.rect(lx, ly, logo_im.width, logo_im.height, outline=palette.accent,
+                   width=max(2, int(round(8 * s))), radius=max(1, int(round(36 * s))))
+
+    # title and the small caption under it
+    lines = _title_lines(title_used)
+    scene.text(lines, (x0, t_top, x1 - x0, t_h), kind="sans", bold=True, align="center",
+               colour=palette.title, spacing=0.04)
+    scene.text([caption_text], (x0, cap_top, x1 - x0, cap_h), kind="sans", bold=True, align="center",
+               colour=palette.caption, spacing=0.0)
+
+    # card frame
+    scene.rect(x0, c_top, x1 - x0, c_bot - c_top, outline=palette.accent,
+               width=max(2, int(round(10 * s))), radius=c_rad)
 
     # badges: intended age on the left, set number on the right, only where set
     gap = int(round(70 * s))
     avail = x1 - x0
     each_max = max(int(round(200 * s)), (avail - gap) // 2)
+    dummy = ImageDraw.Draw(Image.new("RGB", (8, 8)))
     if age_used:
-        aw = _pill_width(draw, age_used, s, each_max)
-        _stk._fit_text(draw, ["AGES"], (x0, cap_y, int(round(700 * s)), cap_h),
-                       "sans", True, "left", col(palette.caption), False, 1.0, spacing=0.0)
-        draw.rounded_rectangle([x0, badge_top, x0 + aw, badge_top + badge_h],
-                               radius=badge_h // 2, fill=col(palette.accent))
-        _stk._fit_text(draw, [age_used], (x0 + int(round(28 * s)), badge_top, aw - int(round(56 * s)), badge_h),
-                       "sans", True, "center", col(palette.badge_text), False, 1.0, spacing=0.0)
+        aw = _pill_width(dummy, age_used, s, each_max)
+        scene.text(["AGES"], (x0, cap_y, int(round(700 * s)), cap_h), kind="sans", bold=True, align="left",
+                   colour=palette.caption, spacing=0.0)
+        scene.rect(x0, badge_top, aw, badge_h, fill=palette.accent, radius=badge_h / 2)
+        scene.text([age_used], (x0 + int(round(28 * s)), badge_top, aw - int(round(56 * s)), badge_h),
+                   kind="sans", bold=True, align="center", colour=palette.badge_text, spacing=0.0)
     if set_used:
-        nw = _pill_width(draw, set_used, s, each_max)
+        nw = _pill_width(dummy, set_used, s, each_max)
         nx = x1 - nw
-        _stk._fit_text(draw, ["SET NUMBER"], (x1 - int(round(900 * s)), cap_y, int(round(900 * s)), cap_h),
-                       "sans", True, "right", col(palette.caption), False, 1.0, spacing=0.0)
-        draw.rounded_rectangle([nx, badge_top, x1, badge_top + badge_h],
-                               radius=badge_h // 2, fill=col(palette.card))
-        _stk._fit_text(draw, [set_used], (nx + int(round(28 * s)), badge_top, nw - int(round(56 * s)), badge_h),
-                       "sans", True, "center", col(palette.badge_text), False, 1.0, spacing=0.0)
+        scene.text(["SET NUMBER"], (x1 - int(round(900 * s)), cap_y, int(round(900 * s)), cap_h),
+                   kind="sans", bold=True, align="right", colour=palette.caption, spacing=0.0)
+        scene.rect(nx, badge_top, nw, badge_h, fill=palette.card, radius=badge_h / 2)
+        scene.text([set_used], (nx + int(round(28 * s)), badge_top, nw - int(round(56 * s)), badge_h),
+                   kind="sans", bold=True, align="center", colour=palette.badge_text, spacing=0.0)
 
-    # small trademark line at the foot
-    _stk._fit_text(draw,
-                   ["LEGO\u00ae is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this design."],
-                   (x0, footer_y, x1 - x0, footer_h),
-                   "sans", False, "center", col(palette.trademark), False, 1.0, spacing=0.0)
+    # custom text overlays (vector in the PDF, drawn into the PNG preview)
+    for it in txt_items:
+        _ov.add_text_to_scene(scene, it, palette, base_colour=palette.title, default_x=0.06, default_y=0.93)
 
-    base.convert("RGB").save(out_path, "PNG", dpi=(int(dpi), int(dpi)))
+    img = scene.render_pillow()
+    img.save(out_path, "PNG", dpi=(int(dpi), int(dpi)))
+
+    pdf_path = None
+    if pdf:
+        pdf_path = out_path.with_suffix(".pdf")
+        write_pdf([scene], pdf_path, cmyk=True, icc_profile=icc_profile)
+
     res = dict(path=str(out_path), size=[W, H], dpi=int(dpi), title=title_used, title_source=title_src,
                logo=str(logo_path), logo_source=logo_src, properties=props,
                background_source=source, background=theme if source == "theme" else None,
@@ -405,6 +355,17 @@ def make_cover(session, path=None, model=None, title=None, logo=None, intended_a
         res["intended_age"] = age_used
     if set_used:
         res["set_number"] = set_used
+    if pieces_n is not None:
+        res["pieces"] = pieces_n
+    res["pieces_source"] = pieces_src
+    if pdf_path is not None:
+        res["pdf"] = str(pdf_path)
+    if txt_items:
+        res["custom_text"] = txt_items
+    if gfx_placed:
+        res["custom_graphic"] = gfx_placed
+    if return_scene:
+        res["_scene"] = scene
     return res
 
 
