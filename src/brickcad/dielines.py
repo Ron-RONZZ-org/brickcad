@@ -462,7 +462,7 @@ def tiled_pdf(plan: dict, panel_images: dict, net: Net, path, palette=None, labe
         c.line(sx, sy - 3, sx, sy + 3)
         c.line(sx + 50 * mm, sy - 3, sx + 50 * mm, sy + 3)
         c.setFont("Helvetica", 6)
-        c.drawCentredString(sx + 25 * mm, sy + 3, "50 mm")
+        c.drawString(sx + 50 * mm + 2 * mm, sy - 2, "50 mm")
         c.setStrokeColor(grey)
         c.setLineWidth(0.2)
         for mx, my in ((5, 5), (pw - 5, 5), (5, ph - 5), (pw - 5, ph - 5)):
