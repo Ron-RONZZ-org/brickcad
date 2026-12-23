@@ -56,6 +56,7 @@ def main(argv=None):
     bx.add_argument("--focus", nargs="+", default=None)
     bx.add_argument("--tile", default=None, help="tiled print paper, e.g. a4")
     bx.add_argument("--pack-factor", dest="pack_factor", type=float, default=1.5)
+    bx.add_argument("--lat", type=float, default=30); bx.add_argument("--lon", type=float, default=45)
     bx.add_argument("--no-preview", dest="preview", action="store_false")
     pk = sub.add_parser("package", help="package a model (model, instructions, cover, box, BOM, ZIP)")
     pk.add_argument("model"); pk.add_argument("-o", "--out", default=None)
