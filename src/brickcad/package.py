@@ -128,6 +128,7 @@ def make_package(session, out_dir=None, name=None, zip: bool = True, box_format:
 
     # 6. README (no LEGO trademark line, by design)
     readme = out / "README.txt"
+    kind = "bag" if fmt == "bag" else "box"
     readme.write_text(
         f"{nm.replace('_', ' ')}\n{'=' * len(nm)}\n\n"
         "This folder holds everything needed to build the model:\n\n"
@@ -137,9 +138,9 @@ def make_package(session, out_dir=None, name=None, zip: bool = True, box_format:
         "  instructions/index.html           the build booklet in a browser\n"
         "  instructions/instructions.pdf     the build booklet to print (cover first)\n"
         "  instructions/instructions_print.pdf  print-ready booklet (CMYK, vector cover)\n"
-        f"  {nm}_{prefix}_art_cmyk.pdf        box artwork, CMYK print PDF (300 DPI images + vector text)\n"
+        f"  {nm}_{prefix}_art_cmyk.pdf        {kind} artwork, CMYK print PDF (300 DPI images + vector text)\n"
         f"  {nm}_{prefix}_dieline.pdf / .svg  cut & fold dieline (solid cut / dashed fold)\n"
-        f"  {nm}_{prefix}_preview.png         a 3-D box preview\n"
+        f"  {nm}_{prefix}_preview.png         a 3-D {kind} preview\n"
         f"  {nm}_{prefix}_net.png             flattened net preview\n"
         f"  {nm}_parts.csv                    the parts list (part, colour, count)\n"
         f"  {nm}_wanted-list.xml              the BrickLink wanted list (Want -> Upload)\n\n"

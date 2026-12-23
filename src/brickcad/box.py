@@ -16,7 +16,7 @@ from . import photo as _photo
 from . import properties as _properties
 from . import stickers as _stk
 from .artkit import piece_count, read_image, resolve_asset, resolve_colour
-from .boxpreview import make_preview
+from .boxpreview import make_bag_preview, make_preview
 from .sizing import box_size_mm, parse_size
 from .layout2d import Scene, mm_to_px, px_to_mm, write_pdf
 
@@ -432,11 +432,14 @@ def make_box(session, path=None, model=None, format: str = "box", size=None, dpi
     if preview and "front" in scene_by_key:
         front_img = scene_by_key["front"].render_pillow()
         side_img = scene_by_key.get("side")
-        top_img = scene_by_key.get("top")
         side_img = side_img.render_pillow() if side_img else front_img
-        top_img = top_img.render_pillow() if top_img else front_img
         preview_path = out_path.parent / f"{art_stem}_preview.png"
-        make_preview(front_img, side_img, top_img, W_mm, H_mm, D_mm, preview_path)
+        if fmt == "bag":
+            make_bag_preview(front_img, side_img, W_mm, H_mm, D_mm, preview_path)
+        else:
+            top_img = scene_by_key.get("top")
+            top_img = top_img.render_pillow() if top_img else front_img
+            make_preview(front_img, side_img, top_img, W_mm, H_mm, D_mm, preview_path)
 
     tiles_path = None
     tile_info = None

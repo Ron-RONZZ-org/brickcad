@@ -214,9 +214,9 @@ def test_make_box_and_bag_stub(tmp_path, monkeypatch):
     # custom text is baked for the PNG too; the front panel is the default where=box target
     assert r["custom_graphic"]["front"]
     # bag: default dimensions are portrait (width/height swapped from the box tier)
-    rb = bx.make_box(s, tmp_path / "m_bag_net.png", format="bag", dpi=36, preview=False)
+    rb = bx.make_box(s, tmp_path / "m_bag_net.png", format="bag", dpi=36)
     assert tuple(rb["size_mm"]) == (260.0, 380.0, 70.0)
-    assert Path(rb["dieline_svg"]).exists()
+    assert Path(rb["dieline_svg"]).exists() and Path(rb["preview"]).exists()
     # explicit too-small box warns without changing the size
     monkeypatch.setattr(artkit, "model_bbox_mm", lambda sess, model=None: (500.0, 400.0, 200.0))
     rx = bx.make_box(s, tmp_path / "small_net.png", size="100x100x30", dpi=24, preview=False)

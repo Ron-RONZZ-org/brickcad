@@ -65,3 +65,29 @@ def make_preview(front, side, top, W_mm, H_mm, D_mm, out_path):
         out = Image.alpha_composite(out, l)
     out.convert("RGB").save(out_path, "PNG")
     return str(out_path)
+
+
+def make_bag_preview(front, side, W_mm, H_mm, D_mm, out_path):
+    """A 3-D paper-bag mock-up from the front and gusset panel artwork (front + receding gusset)."""
+    out_w, out_h = 1200, 1100
+    bg = Image.new("RGB", (out_w, out_h), (238, 240, 243))
+    fw = 700
+    fh = max(120, min(int(fw * H_mm / max(W_mm, 1e-6)), 860))
+    if fh == 860:
+        fw = max(120, int(fh * W_mm / max(H_mm, 1e-6)))
+    dx = max(60, int(300 * D_mm / max(W_mm, 1e-6)))
+    dy = max(20, int(dx * 0.10))
+    x0 = (out_w - fw - dx) // 2
+    y0 = (out_h - fh) // 2 + dy // 2
+    f_quad = [(x0, y0), (x0 + fw, y0), (x0 + fw, y0 + fh), (x0, y0 + fh)]
+    s_quad = [(x0 + fw, y0), (x0 + fw + dx, y0 - dy), (x0 + fw + dx, y0 + fh - dy), (x0 + fw, y0 + fh)]
+    # soft contact shadow
+    sh = Image.new("RGBA", bg.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    sd.ellipse([x0 - 10, y0 + fh - 30, x0 + fw + dx + 30, y0 + fh + 50], fill=(0, 0, 0, 100))
+    bg = Image.alpha_composite(bg.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(24))).convert("RGB")
+    out = bg.convert("RGBA")
+    out = Image.alpha_composite(out, _warp_to_quad(side, s_quad, bg.size, shade=0.80))
+    out = Image.alpha_composite(out, _warp_to_quad(front, f_quad, bg.size, shade=1.0))
+    out.convert("RGB").save(out_path, "PNG")
+    return str(out_path)
