@@ -237,3 +237,5 @@ Community models used in tests (Datsville) are CC BY-SA 4.0.
 
 LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project.
 Star Wars is a trademark of Lucasfilm Ltd.
+
+docs-only smoke test
