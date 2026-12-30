@@ -1,9 +1,8 @@
 name: CI
 
+# Pull-request gate only. main is protected: PR + required check must be green
+# before merge; post-merge is handled by the merge itself (no push trigger).
 on:
-  push:
-    branches:
-      - "**"
   pull_request:
   workflow_dispatch:
     inputs:
@@ -13,7 +12,7 @@ on:
         default: false
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-ref-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -26,8 +25,29 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The required check must always report, so docs-only PRs run the job
+      # and skip the heavy steps instead of being filtered out by `paths`.
+      - name: Detect code changes
+        id: changes
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
+            | grep -qvE '\.md$|^LICENSE|^docs/|^brand/'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: System packages (EGL software renderer, fonts, rsvg, poppler)
+        if: steps.changes.outputs.code == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -36,30 +56,34 @@ jobs:
             fonts-dejavu-core fonts-noto-cjk
 
       - name: Install uv
+        if: steps.changes.outputs.code == 'true'
         uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
 
       - name: Install brickcad (with dev extras)
+        if: steps.changes.outputs.code == 'true'
         run: |
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python -e '.[dev]'
 
       - name: Cache brickcad data (LDraw, shadow library, Rebrickable tables)
+        if: steps.changes.outputs.code == 'true'
         uses: actions/cache@v4
         with:
           path: data
           key: brickcad-data-${{ hashFiles('scripts/bootstrap.sh') }}
 
       - name: Bootstrap data
+        if: steps.changes.outputs.code == 'true'
         run: sh scripts/bootstrap.sh
 
       - name: Tests (full suite)
-        if: ${{ inputs.full }}
+        if: ${{ inputs.full && steps.changes.outputs.code == 'true' }}
         run: .venv/bin/python -m pytest -q
 
       - name: Tests (cover, setup, shape and skill checks)
-        if: ${{ !inputs.full }}
+        if: ${{ !inputs.full && steps.changes.outputs.code == 'true' }}
         run: |
           .venv/bin/python -m pytest -q \
             tests/test_cover.py \
